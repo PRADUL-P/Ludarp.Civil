@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.githubPackagerDownloads = count;
             const el = document.getElementById('statPackagerGithubDownloads');
             if (el) el.textContent = count;
-            const cardBadge = document.getElementById('badgeGithubDownloads-drawing-packager-v2');
+            const cardBadge = document.getElementById('badgeGithubDownloads-desktop-drawing-packager');
             if (cardBadge) cardBadge.innerHTML = `<i class="fa-brands fa-github text-[9px]"></i> ${count} Downloads`;
           }
         }
@@ -494,15 +494,15 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="requestDownloadVerification('drawing-packager-v2')" 
+          <button onclick="requestDownloadVerification('desktop-drawing-packager')" 
              class="flex-shrink-0 px-3.5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-bold flex items-center gap-2 border border-sky-500/40 transition-all hover:scale-105 shadow-lg">
             <i class="fa-solid fa-bolt text-amber-400"></i>
             <span>Download .exe (Verified)</span>
           </button>
-          <a href="https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v2.0" target="_blank" rel="noopener noreferrer" 
+          <a href="https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0" target="_blank" rel="noopener noreferrer" 
              class="flex-shrink-0 px-3 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center gap-2 border border-zinc-700 transition-all hover:scale-105">
             <i class="fa-solid fa-box-archive text-purple-400"></i>
-            <span>v2.0 Release</span>
+            <span>v3.0 Release</span>
           </a>
           <a href="https://youtu.be/OdTz4SFu0KI" target="_blank" rel="noopener noreferrer" 
              class="flex-shrink-0 px-3 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 text-xs font-bold flex items-center gap-2 border border-red-500/40 transition-all hover:scale-105">
@@ -570,8 +570,8 @@ document.addEventListener('DOMContentLoaded', () => {
               </span>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              ${tool.id === 'drawing-packager-v2' ? `
-                <span id="badgeGithubDownloads-drawing-packager-v2" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1" title="Real-time releases downloads from GitHub">
+              ${tool.id === 'desktop-drawing-packager' ? `
+                <span id="badgeGithubDownloads-desktop-drawing-packager" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1" title="Real-time releases downloads from GitHub">
                   <i class="fa-brands fa-github text-[9px]"></i> ${state.githubPackagerDownloads}+ Downloads
                 </span>
               ` : ''}
@@ -703,11 +703,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <i class="fa-solid fa-download text-[10px]"></i>
               </button>
 
-              <a href="${tool.releasePageUrl || 'https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v2.0'}" target="_blank" rel="noopener noreferrer" 
-                 title="📦 GitHub Release Page (v2.0)"
+              <a href="${tool.releasePageUrl || 'https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0'}" target="_blank" rel="noopener noreferrer" 
+                 title="📦 GitHub Release Page (${tool.version || 'v3.0'})"
                  class="py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500 text-xs font-semibold flex items-center gap-1.5 transition-all">
                 <i class="fa-solid fa-box-archive text-purple-400 text-xs"></i>
-                <span class="hidden sm:inline text-[11px]">v2.0</span>
+                <span class="hidden sm:inline text-[11px]">${tool.version || 'v3.0'}</span>
               </a>
 
               <a href="${tool.githubUrl || 'https://github.com/PRADUL-P/Drawing-Packager'}" target="_blank" rel="noopener noreferrer" 
@@ -1247,7 +1247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // For tools with standalone executable releases (e.g. Drawing Packager)
     if (tool.downloadGithubOnly) {
-      const url = tool.downloadUrl || 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v2.0/LUDARP.Drawing.Packager.exe';
+      const url = tool.downloadUrl || 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
       window.open(url, '_blank');
       return;
     }
@@ -1384,7 +1384,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
     let directDlUrl = tool.downloadUrl;
     if (tool.downloadGithubOnly) {
-      directDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v2.0/LUDARP.Drawing.Packager.exe';
+      directDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
     } else if (!directDlUrl) {
       directDlUrl = toolHubUrl;
     }
@@ -1540,7 +1540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tool) return;
     logTelemetryEvent('share', tool.id, { channel: 'whatsapp', title: tool.title });
     const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
-    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v2.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
+    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
     const msg = `🚀 *Download ${tool.title}* (${tool.version || 'Latest'}) — Ludarp Civil\n${tool.summary}\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Specs & Web Hub:*\n${toolHubUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     showToast('Opening WhatsApp to share...', 'fa-brands fa-whatsapp');
@@ -1552,7 +1552,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tool) return;
     logTelemetryEvent('share', tool.id, { channel: 'email', title: tool.title });
     const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
-    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v2.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
+    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
     const subject = `Download ${tool.title} - Ludarp Civil`;
     const body = `Hi,\n\nHere is the verified download link for ${tool.title} (${tool.version || 'Latest'}) from Ludarp Civil:\n\n${tool.summary}\n\nDownload Link:\n${directDlUrl}\n\nTool Details & Documentation:\n${toolHubUrl}\n\nBest regards,\nLudarp Civil`;
     window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -1708,7 +1708,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dls = data.downloads ? (data.downloads[tool.id] || 0) : 0;
         const views = data.views ? (data.views[tool.id] || 0) : 0;
         const isUpcoming = tool.isUpcoming === true;
-        const extraNote = tool.id === 'drawing-packager-v2' ? ` (GH: ${state.githubPackagerDownloads})` : '';
+        const extraNote = tool.id === 'desktop-drawing-packager' ? ` (GH: ${state.githubPackagerDownloads})` : '';
 
         return `
           <tr class="hover:bg-slate-800/40 transition-colors">
@@ -1825,7 +1825,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = getTelemetry();
       data.leads = getLeads();
       data.githubReleaseDownloads = {
-        'drawing-packager-v2': state.githubPackagerDownloads
+        'desktop-drawing-packager': state.githubPackagerDownloads
       };
       data.exportTimestamp = new Date().toISOString();
 
