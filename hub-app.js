@@ -774,6 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pageIndicator.textContent = `Page ${state.shortcutPage} of ${totalPages} (${filtered.length} shortcuts)`;
     prevShortcutPage.disabled = state.shortcutPage <= 1;
     nextShortcutPage.disabled = state.shortcutPage >= totalPages;
+    renderShortcutPageNumbers(state.shortcutPage, totalPages);
 
     const startIdx = (state.shortcutPage - 1) * state.shortcutsPerPage;
     const pageItems = filtered.slice(startIdx, startIdx + state.shortcutsPerPage);
@@ -859,6 +860,44 @@ document.addEventListener('DOMContentLoaded', () => {
       renderShortcuts();
     });
   }
+
+  function renderShortcutPageNumbers(currentPage, totalPages) {
+    const container = document.getElementById('shortcutPageNumbers');
+    if (!container) return;
+
+    const pages = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('...');
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+      for (let i = start; i <= end; i++) pages.push(i);
+      if (currentPage < totalPages - 2) pages.push('...');
+      pages.push(totalPages);
+    }
+
+    container.innerHTML = pages.map(p => {
+      if (p === '...') {
+        return `<span class="px-2 py-1.5 text-xs font-mono text-slate-500 select-none">...</span>`;
+      }
+      const isActive = p === currentPage;
+      return `<button type="button" onclick="goToShortcutPage(${p})" class="min-w-[34px] px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
+        isActive
+          ? 'bg-brand-cyan text-brand-dark shadow-md shadow-brand-cyan/25'
+          : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/60'
+      }">${p}</button>`;
+    }).join('');
+  }
+
+  window.goToShortcutPage = function(page) {
+    state.shortcutPage = page;
+    renderShortcuts();
+    if (shortcutsContainer) {
+      window.scrollTo({ top: shortcutsContainer.offsetTop - 100, behavior: 'smooth' });
+    }
+  };
 
   // Pagination clicks
   prevShortcutPage.addEventListener('click', () => {
@@ -1499,8 +1538,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
     const msg = `Hello Pradul, I would like to request the download file / link for *${tool.title}* (${tool.version || 'v2.0'}).\n\n*My Details:*\n• Name: ${name}\n• Contact (WhatsApp/Email): ${contact}\n• Company/Role: ${org || 'Civil Engineering'}\n\n🌐 Tool Reference:\n${toolHubUrl}`;
 
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-    showToast('Opening WhatsApp to send request to Pradul...', 'fa-brands fa-whatsapp');
+    window.open(`https://wa.me/919497766902?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    showToast('Opening WhatsApp to message Pradul (+91 94977 66902)...', 'fa-brands fa-whatsapp');
   };
 
   // Ask Pradul via Email for the file or link

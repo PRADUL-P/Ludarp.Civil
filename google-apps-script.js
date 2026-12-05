@@ -21,6 +21,9 @@
  */
 
 function doPost(e) {
+  var ADMIN_SENDER_EMAIL = "ludarp.public@gmail.com";
+  var ADMIN_WHATSAPP_NUMBER = "919497766902"; // +91 9497766902
+
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getActiveSheet();
@@ -114,12 +117,23 @@ function doPost(e) {
           "Documentation: " + toolUrl + "\n\n" +
           "Best regards,\nPradul P (Ludarp Civil)";
           
-        GmailApp.sendEmail(userEmail, subject, plainBody, {
-          htmlBody: htmlBody,
-          name: "Pradul P | Ludarp Civil"
-        });
+        try {
+          GmailApp.sendEmail(userEmail, subject, plainBody, {
+            htmlBody: htmlBody,
+            name: "Pradul P | Ludarp Civil",
+            from: ADMIN_SENDER_EMAIL,
+            replyTo: ADMIN_SENDER_EMAIL
+          });
+        } catch (aliasErr) {
+          // Fallback if script is deployed under another account without Send-As alias
+          GmailApp.sendEmail(userEmail, subject, plainBody, {
+            htmlBody: htmlBody,
+            name: "Pradul P | Ludarp Civil",
+            replyTo: ADMIN_SENDER_EMAIL
+          });
+        }
         
-        emailSentStatus = "Sent Automatically to " + userEmail;
+        emailSentStatus = "Sent from " + ADMIN_SENDER_EMAIL + " to " + userEmail;
       } catch (mailErr) {
         emailSentStatus = "Error: " + mailErr.toString();
       }
@@ -141,6 +155,7 @@ function doPost(e) {
         if (waApiUrl) {
           var payload = {
             token: waApiToken || "",
+            from: ADMIN_WHATSAPP_NUMBER,
             to: "+" + cleanPhone,
             chatId: cleanPhone + "@c.us",
             phone: cleanPhone,
@@ -165,7 +180,7 @@ function doPost(e) {
 
     // 2. AUTOMATIC PUSH ALERT TO ADMIN (PRADUL)
     try {
-      var adminEmail = Session.getActiveUser().getEmail();
+      var adminEmail = Session.getActiveUser().getEmail() || ADMIN_SENDER_EMAIL;
       if (adminEmail) {
         var cleanPhone = phone.replace(/[^0-9]/g, '');
         var waLink = cleanPhone ? ("https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent("Hello " + userName + ", thank you for your interest in " + toolTitle + " from Ludarp Civil! Here is your download link: " + downloadUrl)) : "";
