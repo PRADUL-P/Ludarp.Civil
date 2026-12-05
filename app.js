@@ -1391,10 +1391,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const now = new Date().toISOString();
 
+    // Normalize WhatsApp phone number (auto-prefix 91 for 10-digit Indian mobile numbers)
+    let cleanPhone = phone.replace(/[^0-9]/g, '');
+    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
+      cleanPhone = '91' + cleanPhone;
+    }
+
+    const msg = `👋 Hello ${name}!\n\nHere is your verified download link for *${tool.title}* (${tool.version || 'v2.0'}):\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Documentation & Web Hub:*\n${toolHubUrl}\n\nNeed help or custom civil tools? Feel free to reply directly to this message.\n— *Ludarp Civil Tools*`;
+
+    const waUrl = cleanPhone 
+      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
     const leadRecord = {
       name,
       email: email || 'N/A',
       phone: phone || 'N/A',
+      cleanPhone: cleanPhone || '',
+      whatsappMessage: msg,
       org: org || 'Independent',
       toolId: tool.id,
       toolTitle: tool.title,
@@ -1413,17 +1427,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. TRIGGER IMMEDIATE REAL FILE DOWNLOAD (Forces .lsp or file save directly to disk)
     triggerRealFileDownload(tool, defaultFileName);
 
-    // 2. Prepare WhatsApp Direct Link
-    let cleanPhone = phone.replace(/[^0-9]/g, '');
-    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
-      cleanPhone = '91' + cleanPhone;
+    // 2. AUTOMATICALLY LAUNCH WHATSAPP MESSAGE TO USER'S NUMBER IF PROVIDED
+    if (cleanPhone) {
+      try {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      } catch (waErr) {}
     }
-
-    const msg = `👋 Hello ${name}!\n\nHere is your verified download link for *${tool.title}* (${tool.version || 'v2.0'}):\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Documentation & Web Hub:*\n${toolHubUrl}\n\nNeed help or custom civil tools? Feel free to reply directly to this message.\n— *Ludarp Civil Tools*`;
-
-    const waUrl = cleanPhone 
-      ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
 
     // 3. Update Success View in Modal
     const form = document.getElementById('downloadAccessForm');
@@ -1437,13 +1446,17 @@ document.addEventListener('DOMContentLoaded', () => {
       successWaBtn.href = waUrl;
     }
     if (successWaText) {
-      successWaText.textContent = cleanPhone ? `Open in WhatsApp (+${cleanPhone})` : 'Open Download Link in WhatsApp';
+      successWaText.textContent = cleanPhone ? `Send / Open in WhatsApp (+${cleanPhone})` : 'Open Download Link in WhatsApp';
     }
 
     if (form) form.classList.add('hidden');
     if (successView) successView.classList.remove('hidden');
 
-    if (email && email.includes('@')) {
+    if (cleanPhone && email && email.includes('@')) {
+      showToast(`Downloading ${defaultFileName}! Launching WhatsApp (+${cleanPhone}) & sending email.`, 'fa-brands fa-whatsapp');
+    } else if (cleanPhone) {
+      showToast(`Downloading ${defaultFileName}! Launching WhatsApp for +${cleanPhone}...`, 'fa-brands fa-whatsapp');
+    } else if (email && email.includes('@')) {
       showToast(`Downloading ${defaultFileName}! Verified link dispatched to your email.`, 'fa-circle-check');
     } else {
       showToast(`Downloading ${defaultFileName}! Backup link prepared.`, 'fa-circle-check');
@@ -1903,30 +1916,130 @@ document.addEventListener('DOMContentLoaded', () => {
     return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
   }
 
-  // ================= SHARE TOOL DEEP-LINKING =================
+  // ================= SHARE TOOL DEEP-LINKING & RICH SHARE MODAL =================
+  function getShareToolUrl(toolId) {
+    const url = new URL(window.location.origin + window.location.pathname);
+    url.searchParams.set('tool', toolId);
+    return url.toString();
+  }
+
   window.shareTool = function(toolId, event) {
     if (event) event.stopPropagation();
     const list = [...publishedList, ...upcomingList];
     const tool = list.find(t => t.id === toolId);
     if (!tool) return;
 
-    const url = new URL(window.location.origin + window.location.pathname);
-    url.searchParams.set('tool', tool.id);
-    const shareUrl = url.toString();
+    state.sharingTool = tool;
+    const shareUrl = getShareToolUrl(tool.id);
 
-    if (navigator.share) {
+    const modal = document.getElementById('shareToolModal');
+    const titleEl = document.getElementById('shareModalTitle');
+    const catEl = document.getElementById('shareModalCategory');
+    const urlInput = document.getElementById('shareModalUrlInput');
+    const copyText = document.getElementById('shareModalCopyText');
+    const nativeBtn = document.getElementById('shareModalNativeBtn');
+    const phoneInput = document.getElementById('shareDirectPhoneInput');
+
+    if (!modal) {
+      copyToClipboard(shareUrl, `Direct share link for "${tool.title}" copied!`);
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = tool.title;
+    if (catEl) catEl.textContent = `${tool.categoryLabel || tool.category} • ${tool.version || 'v2.0'}`;
+    if (urlInput) urlInput.value = shareUrl;
+    if (copyText) copyText.textContent = 'Copy';
+    if (phoneInput) phoneInput.value = '';
+    if (nativeBtn) nativeBtn.classList.toggle('hidden', !navigator.share);
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeShareModal = function() {
+    const modal = document.getElementById('shareToolModal');
+    if (modal) modal.classList.add('hidden');
+    if (!document.getElementById('toolModal') || document.getElementById('toolModal').classList.contains('hidden')) {
+      document.body.style.overflow = 'auto';
+    }
+  };
+
+  window.copyShareModalUrl = function() {
+    const tool = state.sharingTool;
+    const urlInput = document.getElementById('shareModalUrlInput');
+    const copyText = document.getElementById('shareModalCopyText');
+    const shareUrl = urlInput ? urlInput.value : (tool ? getShareToolUrl(tool.id) : window.location.href);
+
+    if (tool) logTelemetryEvent('share', tool.id, { channel: 'copy', title: tool.title });
+    copyToClipboard(shareUrl, 'Direct share link copied to clipboard!');
+    if (copyText) {
+      copyText.textContent = 'Copied!';
+      setTimeout(() => { copyText.textContent = 'Copy'; }, 2000);
+    }
+  };
+
+  window.shareViaChannel = function(channel) {
+    const tool = state.sharingTool;
+    if (!tool) return;
+    const shareUrl = getShareToolUrl(tool.id);
+    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : shareUrl);
+
+    if (channel === 'whatsapp') {
+      shareWhatsApp(tool.id);
+      return;
+    }
+    if (channel === 'email') {
+      shareEmail(tool.id);
+      return;
+    }
+    if (channel === 'linkedin') {
+      logTelemetryEvent('share', tool.id, { channel: 'copy', title: tool.title, platform: 'linkedin' });
+      const liUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+      window.open(liUrl, '_blank', 'noopener,noreferrer');
+      showToast('Opening LinkedIn to share...', 'fa-brands fa-linkedin');
+      return;
+    }
+    if (channel === 'twitter') {
+      logTelemetryEvent('share', tool.id, { channel: 'copy', title: tool.title, platform: 'twitter' });
+      const text = `Check out ${tool.title} (${tool.version || 'Latest'}) on Ludarp Civil Tools Hub!`;
+      const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+      window.open(xUrl, '_blank', 'noopener,noreferrer');
+      showToast('Opening X to share...', 'fa-brands fa-x-twitter');
+      return;
+    }
+    if (channel === 'native' && navigator.share) {
+      logTelemetryEvent('share', tool.id, { channel: 'copy', title: tool.title, platform: 'native' });
       navigator.share({
         title: `${tool.title} | Ludarp Civil`,
-        text: `Check out ${tool.title} on Ludarp Civil Tools Hub:\n${tool.summary}`,
+        text: `Check out ${tool.title} on Ludarp Civil Tools Hub:\n${tool.summary}\nDownload: ${directDlUrl}`,
         url: shareUrl
-      }).catch((err) => {
-        if (err.name !== 'AbortError') {
-          copyToClipboard(shareUrl, `Direct share link for "${tool.title}" copied!`);
-        }
-      });
-    } else {
-      copyToClipboard(shareUrl, `Direct share link for "${tool.title}" copied!`);
+      }).catch(() => {});
     }
+  };
+
+  window.sendShareToWhatsAppNumber = function(event) {
+    if (event) event.preventDefault();
+    const tool = state.sharingTool;
+    if (!tool) return;
+
+    const phoneInput = document.getElementById('shareDirectPhoneInput');
+    const rawPhone = phoneInput ? phoneInput.value.trim() : '';
+    let cleanPhone = rawPhone.replace(/[^0-9]/g, '');
+    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
+      cleanPhone = '91' + cleanPhone;
+    }
+    if (!cleanPhone) {
+      showToast('Please enter a valid WhatsApp phone number.', 'fa-brands fa-whatsapp');
+      if (phoneInput) phoneInput.focus();
+      return;
+    }
+
+    logTelemetryEvent('share', tool.id, { channel: 'whatsapp', title: tool.title, targetPhone: cleanPhone });
+    const toolHubUrl = getShareToolUrl(tool.id);
+    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
+    const msg = `🚀 *${tool.title}* (${tool.version || 'Latest'}) — Ludarp Civil\n${tool.summary}\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Specs & Web Hub:*\n${toolHubUrl}`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    showToast(`Opening WhatsApp for +${cleanPhone}...`, 'fa-brands fa-whatsapp');
   };
 
   window.shareActiveModalTool = function() {
@@ -1937,7 +2050,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.copyCurrentShareLink = function() {
     if (state.activeModalTool) {
-      shareTool(state.activeModalTool.id);
+      const shareUrl = getShareToolUrl(state.activeModalTool.id);
+      logTelemetryEvent('share', state.activeModalTool.id, { channel: 'copy', title: state.activeModalTool.title });
+      copyToClipboard(shareUrl, `Direct share link for "${state.activeModalTool.title}" copied!`);
     }
   };
 

@@ -36,6 +36,7 @@ function doPost(e) {
         "Tool Requested",
         "Delivery Method",
         "Email Auto-Sent",
+        "WhatsApp Auto-Sent",
         "Download URL"
       ];
       sheet.appendRow(headers);
@@ -124,6 +125,44 @@ function doPost(e) {
       }
     }
     
+    // 1B. OPTIONAL SERVER-SIDE WHATSAPP AUTO-SEND (Configure WHATSAPP_API_URL & WHATSAPP_API_TOKEN in Apps Script Project Settings -> Script Properties)
+    var waSentStatus = "Manual / Client Link";
+    var cleanPhone = (data.cleanPhone || phone.replace(/[^0-9]/g, '')).trim();
+    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
+      cleanPhone = "91" + cleanPhone;
+    }
+    var waText = data.whatsappMessage || ("Hello " + userName + "! Here is your verified download link for " + toolTitle + ": " + downloadUrl + "\nDocs: " + toolUrl + "\n- Ludarp Civil Tools");
+
+    if (cleanPhone) {
+      try {
+        var props = PropertiesService.getScriptProperties();
+        var waApiUrl = props.getProperty("WHATSAPP_API_URL");
+        var waApiToken = props.getProperty("WHATSAPP_API_TOKEN");
+        if (waApiUrl) {
+          var payload = {
+            token: waApiToken || "",
+            to: "+" + cleanPhone,
+            chatId: cleanPhone + "@c.us",
+            phone: cleanPhone,
+            body: waText,
+            message: waText
+          };
+          var waResp = UrlFetchApp.fetch(waApiUrl, {
+            method: "post",
+            contentType: "application/json",
+            headers: waApiToken ? { "Authorization": "Bearer " + waApiToken } : {},
+            payload: JSON.stringify(payload),
+            muteHttpExceptions: true
+          });
+          waSentStatus = "API Auto-Sent (" + waResp.getResponseCode() + ")";
+        }
+      } catch (waErr) {
+        waSentStatus = "WA Error: " + waErr.toString();
+      }
+    } else {
+      waSentStatus = "No Phone Provided";
+    }
+
     // 2. AUTOMATIC PUSH ALERT TO ADMIN (PRADUL)
     try {
       var adminEmail = Session.getActiveUser().getEmail();
@@ -160,12 +199,14 @@ function doPost(e) {
       toolTitle,
       method,
       emailSentStatus,
+      waSentStatus,
       downloadUrl
     ]);
     
     return ContentService.createTextOutput(JSON.stringify({
       status: "success",
-      emailSent: emailSentStatus
+      emailSent: emailSentStatus,
+      whatsappSent: waSentStatus
     })).setMimeType(ContentService.MimeType.JSON);
     
   } catch (err) {
