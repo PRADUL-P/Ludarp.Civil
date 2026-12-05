@@ -1186,9 +1186,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ================= GOOGLE SHEETS LIVE SYNC =================
   const GOOGLE_SHEET_KEY = 'ludarp_google_sheet_webhook';
+  // Paste your deployed Google Apps Script Web App URL (ends in /exec) here so ALL visitors sync automatically:
+  const DEFAULT_GOOGLE_SHEET_WEBHOOK = '';
 
   function getGoogleSheetUrl() {
-    return localStorage.getItem(GOOGLE_SHEET_KEY) || '';
+    return localStorage.getItem(GOOGLE_SHEET_KEY) || DEFAULT_GOOGLE_SHEET_WEBHOOK || '';
   }
 
   window.handleSaveGoogleSheetUrl = function() {
@@ -1206,7 +1208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  async function postLeadToGoogleSheet(lead) {
+  async function postLeadToGoogleSheet(payloadObj) {
     const url = getGoogleSheetUrl();
     if (!url) return;
     try {
@@ -1214,11 +1216,11 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST',
         mode: 'no-cors',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'text/plain;charset=utf-8'
         },
-        body: JSON.stringify(lead)
+        body: JSON.stringify(payloadObj)
       });
-      console.log('Lead synced to Google Sheet:', lead.name);
+      console.log('Synced to Google Sheet:', payloadObj.action || payloadObj.name || 'record');
     } catch (err) {
       console.warn('Google Sheet sync error:', err);
     }
@@ -1244,6 +1246,52 @@ document.addEventListener('DOMContentLoaded', () => {
       count++;
     }
     showToast(`Synced ${count} lead(s) to Google Sheet!`, 'fa-circle-check');
+  };
+
+  window.syncShortcutsToGoogleSheet = async function() {
+    const url = getGoogleSheetUrl();
+    if (!url) {
+      showToast('Please save your Google Apps Script Web App URL above first (or use Export Shortcuts CSV).', 'fa-circle-exclamation');
+      const input = document.getElementById('googleSheetWebhookInput');
+      if (input) input.focus();
+      return;
+    }
+    showToast(`Syncing ${shortcutsData.length} shortcuts (AutoCAD + Revit) to Google Sheet...`, 'fa-table');
+    await postLeadToGoogleSheet({
+      action: 'sync_shortcuts',
+      shortcuts: shortcutsData
+    });
+    showToast(`Synced ${shortcutsData.length} shortcuts to "Shortcuts Database" tab!`, 'fa-circle-check');
+  };
+
+  window.downloadShortcutsCsv = function() {
+    const headers = ['ID', 'Software', 'Shortcut Key', 'Action', 'Title', 'Category', 'Phase', 'Difficulty', 'Description', 'Pro Tip'];
+    const esc = (v) => `"${String(v ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+    const rows = [headers.map(esc).join(',')];
+    shortcutsData.forEach(s => {
+      rows.push([
+        s.id,
+        s.software || 'AutoCAD',
+        s.shortcut || s.keys || '',
+        s.action || '',
+        s.title || '',
+        s.category || '',
+        s.phase || '',
+        s.difficulty || '',
+        s.description || s.desc || '',
+        s.proTip || ''
+      ].map(esc).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ludarp_autocad_revit_shortcuts_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${shortcutsData.length} AutoCAD & Revit shortcuts (.csv)!`, 'fa-file-csv');
   };
 
   function saveLead(lead) {

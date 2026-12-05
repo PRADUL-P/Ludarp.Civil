@@ -90,7 +90,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <!-- Compiled Local Tailwind CSS (No external CDN dependency) -->
-  <link rel="stylesheet" href="hub-tailwind.css?v=3.0" />
+  <link rel="stylesheet" href="hub-tailwind.css?v=3.1" />
 
   <!-- Custom Styles -->
   <link rel="stylesheet" href="hub-style.css" />
@@ -331,6 +331,10 @@
           <button data-phase="Intermediate" class="phase-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Intermediate</button>
           <button data-phase="Advanced" class="phase-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Advanced</button>
           <button data-phase="Expert" class="phase-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Expert</button>
+          <button type="button" onclick="downloadShortcutsCsv()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 transition-all" title="Download all 201 AutoCAD & Revit shortcuts as a spreadsheet (.csv)">
+            <i class="fa-solid fa-file-csv text-emerald-400"></i>
+            <span>Sheet (.csv)</span>
+          </button>
         </div>
       </div>
 
@@ -1083,14 +1087,18 @@
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="url" id="googleSheetWebhookInput" placeholder="Paste your Google Apps Script Web App URL (ends in /exec)" 
                    class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 text-xs font-mono focus:outline-none focus:border-emerald-400 transition-all" />
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <button onclick="handleSaveGoogleSheetUrl()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md">
                 <i class="fa-solid fa-floppy-disk text-xs"></i>
                 <span>Save</span>
               </button>
               <button onclick="syncAllLeadsToGoogleSheet()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all" title="Push all registered leads to your connected Google Sheet">
                 <i class="fa-solid fa-cloud-arrow-up text-brand-cyan text-xs"></i>
-                <span>Sync All</span>
+                <span>Sync Leads</span>
+              </button>
+              <button onclick="syncShortcutsToGoogleSheet()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all" title="Push all 201 AutoCAD & Revit shortcuts to the Shortcuts Database tab in your Google Sheet">
+                <i class="fa-solid fa-table text-emerald-400 text-xs"></i>
+                <span>Sync 201 Shortcuts</span>
               </button>
             </div>
           </div>
@@ -1142,6 +1150,10 @@
               <i class="fa-solid fa-file-csv text-emerald-400 text-sm"></i>
               <span>Export Leads (.csv)</span>
             </button>
+            <button onclick="downloadShortcutsCsv()" class="px-3.5 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105">
+              <i class="fa-solid fa-table text-sky-400 text-sm"></i>
+              <span>Shortcuts Sheet (.csv)</span>
+            </button>
             <button id="analyticsExportBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-all hover:scale-105">
               <i class="fa-solid fa-file-export text-brand-cyan"></i>
               <span>Export Telemetry (.json)</span>
@@ -1173,9 +1185,9 @@
   </div>
 
   <!-- Scripts (Versioned for cache-busting) -->
-  <script src="ludarp-data.js?v=3.0"></script>
-  <script src="revit-shortcuts-data.js?v=3.0"></script>
-  <script src="tools-data.js?v=3.0"></script>
-  <script src="hub-app.js?v=3.0"></script>
+  <script src="ludarp-data.js?v=3.1"></script>
+  <script src="revit-shortcuts-data.js?v=3.1"></script>
+  <script src="tools-data.js?v=3.1"></script>
+  <script src="hub-app.js?v=3.1"></script>
 </body>
 </html>

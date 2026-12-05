@@ -26,7 +26,52 @@ function doPost(e) {
 
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getActiveSheet();
+
+    // Parse incoming JSON payload
+    var data = {};
+    if (e && e.postData && e.postData.contents) {
+      data = JSON.parse(e.postData.contents);
+    }
+
+    // 0. SYNC MASTER SHORTCUTS TAB (AutoCAD + Revit) IF REQUESTED
+    if (data.action === "sync_shortcuts" && Array.isArray(data.shortcuts)) {
+      var scSheet = ss.getSheetByName("Shortcuts Database") || ss.insertSheet("Shortcuts Database");
+      scSheet.clear();
+      var scHeaders = [
+        "ID", "Software", "Shortcut Key", "Action", "Title",
+        "Category", "Phase", "Difficulty", "Description", "Pro Tip"
+      ];
+      var rows = [scHeaders];
+      for (var i = 0; i < data.shortcuts.length; i++) {
+        var s = data.shortcuts[i] || {};
+        rows.push([
+          s.id || "",
+          s.software || "AutoCAD",
+          s.shortcut || s.keys || "",
+          s.action || "",
+          s.title || "",
+          s.category || "",
+          s.phase || "",
+          s.difficulty || "",
+          s.description || s.desc || "",
+          s.proTip || ""
+        ]);
+      }
+      scSheet.getRange(1, 1, rows.length, scHeaders.length).setValues(rows);
+      var scHeaderRange = scSheet.getRange(1, 1, 1, scHeaders.length);
+      scHeaderRange.setBackground("#0f172a");
+      scHeaderRange.setFontColor("#38bdf8");
+      scHeaderRange.setFontWeight("bold");
+      scHeaderRange.setFontSize(10);
+      scSheet.setFrozenRows(1);
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        syncedShortcuts: data.shortcuts.length
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheet = ss.getSheetByName("Leads") || ss.getActiveSheet();
     
     // Auto-create header row with styling if sheet is blank
     if (sheet.getLastRow() === 0) {
@@ -51,12 +96,6 @@ function doPost(e) {
       headerRange.setFontWeight("bold");
       headerRange.setFontSize(10);
       sheet.setFrozenRows(1);
-    }
-    
-    // Parse incoming JSON payload
-    var data = {};
-    if (e && e.postData && e.postData.contents) {
-      data = JSON.parse(e.postData.contents);
     }
     
     var userEmail = (data.email || "").trim();
