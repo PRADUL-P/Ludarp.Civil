@@ -438,15 +438,15 @@
         <img src="profile.jpg" alt="Ludarp Civil Studio Logo" style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
       </div>
       <div>
-        <div style="font-weight: 900; font-size: 1.05rem; letter-spacing: -0.02em;">Ludarp Civil Studio</div>
-        <div style="font-size: 0.74rem; color: var(--accent); font-weight: 700;">AutoCAD Shorts & Mastery Hub</div>
+        <div style="font-weight: 900; font-size: 1.05rem; letter-spacing: -0.02em;">CAD &amp; BIM Quiz &amp; Guide</div>
+        <div style="font-size: 0.74rem; color: var(--accent); font-weight: 700;">AutoCAD &amp; Revit Shortcuts &amp; Quiz</div>
       </div>
     </a>
 
     <nav class="pub-nav">
       <a href="index.html" class="pub-nav-btn" style="border: 1px solid var(--accent); color: var(--accent); font-weight: 800;">📐 AEC Tools Hub</a>
       <button class="pub-nav-btn active" data-tab="quiz">🧠 10-Set Quiz</button>
-      <button class="pub-nav-btn" data-tab="feed">📸 Published Feed</button>
+      <button class="pub-nav-btn" data-tab="feed">📚 All Shortcuts Feed</button>
       <button class="pub-nav-btn" data-tab="search">🔍 Shortcut Hub</button>
       <button class="pub-nav-btn" data-tab="cheatsheet">📄 Cheat Sheet</button>
       <a href="admin.html" class="pub-nav-btn" style="border: 1px solid var(--accent); color: var(--accent);">⚙️ Admin</a>
@@ -508,7 +508,7 @@
 
     <div class="quiz-container">
       <div style="text-align:center;">
-        <h2 style="font-size:1.4rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary);">🧠 AutoCAD Mastery Quiz</h2>
+        <h2 style="font-size:1.4rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary);">🧠 AutoCAD &amp; Revit Mastery Quiz</h2>
         <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 20px 0;">Select your skill level to start a 10-question challenge set!</p>
 
         <!-- Level Selector Buttons -->
@@ -606,7 +606,7 @@
   <main class="tab-section" id="tab-quiz">
     <div class="quiz-container">
       <div style="text-align:center;">
-        <h2 style="font-size:1.4rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary);">🧠 AutoCAD Mastery Quiz</h2>
+        <h2 style="font-size:1.4rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary);">🧠 AutoCAD &amp; Revit Mastery Quiz</h2>
         <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 20px 0;">Select your skill level to start a 10-question challenge set!</p>
 
         <!-- Level Selector Buttons -->
@@ -660,7 +660,7 @@
        ========================================================================= -->
   <main class="tab-section" id="tab-cheatsheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-      <h2 style="font-size:1.35rem; font-weight:900; margin:0;">📄 AutoCAD Master Cheat Sheet</h2>
+      <h2 style="font-size:1.35rem; font-weight:900; margin:0;">📄 AutoCAD &amp; Revit Master Cheat Sheet</h2>
       <button onclick="window.print()" style="padding:12px 24px; background:var(--accent); color:#000; border:none; border-radius:14px; font-weight:900; cursor:pointer; font-size:0.88rem;">
         🖨️ Print / Save PDF
       </button>
@@ -708,7 +708,7 @@
     } catch(e) { rawCompleted = []; }
     const completedDays = new Set((Array.isArray(rawCompleted) ? rawCompleted : []).map(String));
     const publishedPosts = (Array.isArray(calendarDb) ? calendarDb : []).filter(post => post && (post.posted || post.status === 'published' || completedDays.has(String(post.day))));
-    const feedPosts = publishedPosts.length > 0 ? publishedPosts : (Array.isArray(calendarDb) ? calendarDb : []);
+    const feedPosts = Array.isArray(calendarDb) ? calendarDb : [];
 
     // Tab Switcher
     const navBtns = document.querySelectorAll('.pub-nav-btn[data-tab]');
@@ -1038,6 +1038,7 @@
         const action = p.action || p.title;
         html += `
           <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:12px;"><span style="font-size:0.72rem; font-weight:800; color:${(p.software||"").toLowerCase()==="revit"?"#60a5fa":"#f87171"}; background:${(p.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.15)":"rgba(239,68,68,0.15)"}; padding:3px 8px; border-radius:8px; border:1px solid ${(p.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.35)":"rgba(239,68,68,0.35)"};">${(p.software||"").toLowerCase()==="revit"?"Revit BIM":"AutoCAD"}</span></td>
             <td style="padding:12px; font-family:'JetBrains Mono',monospace; font-weight:900; color:var(--accent);">${key}</td>
             <td style="padding:12px;"><strong style="color:var(--text-primary);">${action}</strong><br><span style="font-size:0.8rem; color:var(--text-secondary);">${p.description || p.desc || ''}</span></td>
             <td style="padding:12px; color:var(--text-muted); font-weight:600;">${p.category || 'General'}</td>
@@ -1053,6 +1054,13 @@
     // Safe Init
     try { if (typeof renderScorecard === 'function') renderScorecard(); } catch (e) { console.error('Scorecard init error:', e); }
     try { if (typeof renderPublishedFeed === 'function') renderPublishedFeed(); } catch (e) { console.error('Published feed init error:', e); }
+    try {
+      const catSel = document.getElementById('hub-cat-filter');
+      if (catSel && Array.isArray(calendarDb)) {
+        const cats = Array.from(new Set(calendarDb.map(p => p.category).filter(Boolean))).sort();
+        catSel.innerHTML = '<option value="all">All Categories</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+    } catch (e) {}
     try { if (typeof renderHub === 'function') renderHub(); } catch (e) { console.error('Hub init error:', e); }
     try { if (typeof setQuizLevel === 'function') setQuizLevel('Beginner'); } catch (e) { console.error('Quiz init error:', e); }
     try { if (typeof renderCheatSheet === 'function') renderCheatSheet(); } catch (e) { console.error('Cheatsheet init error:', e); }

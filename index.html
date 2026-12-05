@@ -118,12 +118,13 @@
 
       <!-- Navigation & Action Buttons -->
       <div class="flex items-center gap-3">
-        <!-- Creator Studio Link -->
-        <a href="studio.html" 
-           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 border border-pink-500/30 transition-all hover:scale-105 shadow-sm">
-          <i class="fa-solid fa-paintbrush"></i>
-          <span>Creator Studio</span>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-pink-500/20 text-pink-300">App</span>
+        <!-- Quiz & Cheat Sheet Link -->
+        <a href="studio.html?v=3.1" 
+           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 border border-pink-500/30 transition-all hover:scale-105 shadow-sm"
+           title="Open AutoCAD & Revit Quiz, Shortcuts & Cheat Sheet">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>Quiz &amp; Cheat Sheet</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-pink-500/20 text-pink-300">CAD+BIM</span>
         </a>
 
         <!-- How to Load Guide Modal Trigger -->
@@ -352,23 +353,23 @@
       </div>
     </div>
 
-    <!-- Creator Studio Tab Container -->
+    <!-- Quiz & Learning Hub Tab Container -->
     <div id="studioContainer" class="hidden">
       <div class="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center font-bold text-lg flex-shrink-0">
-            <i class="fa-solid fa-palette"></i>
+            <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h4 class="text-sm font-bold text-slate-100">Ludarp Civil — Creator Studio & Graphic Generator</h4>
-            <p class="text-xs text-slate-400">Generate 1:1 Instagram posts, 9:16 reels, blueprint graphics, and export captions.</p>
+            <h4 class="text-sm font-bold text-slate-100">AutoCAD &amp; Revit — Quiz, Shortcuts &amp; Cheat Sheet</h4>
+            <p class="text-xs text-slate-400">Practice 201 AutoCAD &amp; Revit shortcuts with level quizzes, searchable cards, and printable cheat sheets.</p>
           </div>
         </div>
-        <a href="studio.html" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-all flex-shrink-0">
-          <i class="fa-solid fa-up-right-from-square"></i> Open Studio Fullscreen
+        <a href="studio.html?v=3.1" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-all flex-shrink-0">
+          <i class="fa-solid fa-up-right-from-square"></i> Open Fullscreen
         </a>
       </div>
-      <iframe id="studioFrame" src="studio.html" class="w-full h-[85vh] rounded-2xl border border-slate-800 shadow-2xl bg-slate-950" loading="lazy"></iframe>
+      <iframe id="studioFrame" src="studio.html?v=3.1" class="w-full h-[85vh] rounded-2xl border border-slate-800 shadow-2xl bg-slate-950" loading="lazy"></iframe>
     </div>
 
     <!-- Empty State Container -->
