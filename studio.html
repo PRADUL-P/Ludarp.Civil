@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ludarp Civil Studio — AutoCAD Shorts & Mastery Hub</title>
+  <title>CAD & BIM Quiz, Shortcuts & Cheat Sheet — Ludarp Civil</title>
   <script>
     if (window.location.hash === '#admin' || window.location.search.includes('admin') || window.location.pathname.endsWith('/admin')) {
       window.location.href = 'admin.html';
@@ -193,7 +193,7 @@
     }
 
     /* CAD Cards Grid */
-    .insta-grid {
+    .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
@@ -201,12 +201,12 @@
 
     /* Mobile Responsive Optimizations */
     @media (max-width: 860px) {
-      .insta-grid { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
       .hero-banner { flex-direction: column; text-align: center; }
       .hero-stats-row { justify-content: center; }
     }
     @media (max-width: 640px) {
-      .insta-grid { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
       .pub-header {
         padding: 10px 16px;
         flex-direction: column;
@@ -446,9 +446,10 @@
     <nav class="pub-nav">
       <a href="index.html" class="pub-nav-btn" style="border: 1px solid var(--accent); color: var(--accent); font-weight: 800;">📐 AEC Tools Hub</a>
       <button class="pub-nav-btn active" data-tab="quiz">🧠 10-Set Quiz</button>
-      <button class="pub-nav-btn" data-tab="feed">📚 All Shortcuts Feed</button>
+      <button class="pub-nav-btn" data-tab="feed">📚 All Shortcuts</button>
       <button class="pub-nav-btn" data-tab="search">🔍 Shortcut Hub</button>
       <button class="pub-nav-btn" data-tab="cheatsheet">📄 Cheat Sheet</button>
+      <button class="pub-nav-btn" id="header-auth-btn" onclick="openAuthModal()" style="border: 1px solid var(--accent-green); color: var(--accent-green);">👤 Sign In</button>
       <a href="admin.html" class="pub-nav-btn" style="border: 1px solid var(--accent); color: var(--accent);">⚙️ Admin</a>
     </nav>
   </header>
@@ -481,35 +482,80 @@
        TAB 1: LEVEL-BASED 10-QUESTION QUIZ GAME (FIRST ACTIVE TAB)
        ========================================================================= -->
   <main class="tab-section active" id="tab-quiz">
-    <!-- Persistent User Scorecard & High Scores -->
-    <div style="background:linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.9)); border:1px solid var(--border-accent); border-radius:20px; padding:20px 24px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
-      <div>
-        <div style="font-size:0.75rem; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:0.06em;">YOUR QUIZ MASTERY SCORECARD</div>
-        <div style="font-size:1.25rem; font-weight:900; color:var(--text-primary); margin-top:2px;" id="user-rank-badge">🐣 CAD Novice (0 XP)</div>
+    <!-- User Account & Persistent Scorecard Banner -->
+    <div style="background:linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.9)); border:1px solid var(--border-accent); border-radius:20px; padding:20px 24px; margin-bottom:24px; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:0.75rem; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:0.06em;">QUIZ MASTERY SCORECARD</span>
+            <span id="active-user-pill" style="font-size:0.72rem; font-weight:800; color:#10b981; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:2px 10px; border-radius:999px;">👤 Guest Mode</span>
+          </div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--text-primary); margin-top:4px;" id="user-rank-badge">🐣 CAD &amp; BIM Novice (0 XP)</div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button onclick="openAuthModal()" id="scorecard-auth-btn" style="padding:9px 16px; border-radius:12px; background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.45); font-weight:800; font-size:0.8rem; cursor:pointer;">
+            👤 Sign In / Register
+          </button>
+          <button onclick="toggleQuizHistory()" style="padding:9px 16px; border-radius:12px; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); font-weight:800; font-size:0.8rem; cursor:pointer;">
+            📜 History (<span id="quiz-history-count">0</span>)
+          </button>
+          <button onclick="logoutQuizUser()" id="scorecard-logout-btn" style="display:none; padding:9px 14px; border-radius:12px; background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.35); font-weight:800; font-size:0.8rem; cursor:pointer;">
+            Sign Out
+          </button>
+        </div>
       </div>
 
-      <div style="display:flex; gap:14px; flex-wrap:wrap;">
-        <div style="text-align:center; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); padding:8px 16px; border-radius:14px;">
+      <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:16px;">
+        <div style="flex:1; min-width:140px; text-align:center; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); padding:8px 14px; border-radius:14px;">
           <div style="font-size:0.68rem; font-weight:800; color:var(--accent-green);">🟢 BEGINNER BEST</div>
-          <div style="font-size:1.15rem; font-weight:900; color:var(--text-primary);" id="high-score-beginner">0 / 100</div>
+          <div style="font-size:1.1rem; font-weight:900; color:var(--text-primary);" id="high-score-beginner">0 / 100</div>
         </div>
-
-        <div style="text-align:center; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); padding:8px 16px; border-radius:14px;">
+        <div style="flex:1; min-width:140px; text-align:center; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); padding:8px 14px; border-radius:14px;">
           <div style="font-size:0.68rem; font-weight:800; color:var(--accent-orange);">🟡 INTERMEDIATE BEST</div>
-          <div style="font-size:1.15rem; font-weight:900; color:var(--text-primary);" id="high-score-intermediate">0 / 100</div>
+          <div style="font-size:1.1rem; font-weight:900; color:var(--text-primary);" id="high-score-intermediate">0 / 100</div>
         </div>
-
-        <div style="text-align:center; background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.3); padding:8px 16px; border-radius:14px;">
+        <div style="flex:1; min-width:140px; text-align:center; background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.3); padding:8px 14px; border-radius:14px;">
           <div style="font-size:0.68rem; font-weight:800; color:var(--accent-purple);">🔴 ADVANCED BEST</div>
-          <div style="font-size:1.15rem; font-weight:900; color:var(--text-primary);" id="high-score-advanced">0 / 100</div>
+          <div style="font-size:1.1rem; font-weight:900; color:var(--text-primary);" id="high-score-advanced">0 / 100</div>
         </div>
+        <div style="flex:1; min-width:140px; text-align:center; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); padding:8px 14px; border-radius:14px;">
+          <div style="font-size:0.68rem; font-weight:800; color:#f87171;">AUTOCAD BEST</div>
+          <div style="font-size:1.1rem; font-weight:900; color:var(--text-primary);" id="high-score-autocad">0 / 100</div>
+        </div>
+        <div style="flex:1; min-width:140px; text-align:center; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.35); padding:8px 14px; border-radius:14px;">
+          <div style="font-size:0.68rem; font-weight:800; color:#60a5fa;">REVIT BIM BEST</div>
+          <div style="font-size:1.1rem; font-weight:900; color:var(--text-primary);" id="high-score-revit">0 / 100</div>
+        </div>
+      </div>
+
+      <!-- Expandable Quiz Attempt History Panel -->
+      <div id="quiz-history-panel" style="display:none; margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap;">
+          <strong style="font-size:0.85rem; color:var(--text-primary);">📜 Recent Quiz Attempts &amp; Points Log</strong>
+          <button onclick="clearQuizHistory()" style="background:transparent; border:1px solid rgba(239,68,68,0.35); color:#f87171; border-radius:8px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer;">Clear My History</button>
+        </div>
+        <div id="quiz-history-list" style="max-height:220px; overflow-y:auto; font-size:0.82rem;"></div>
       </div>
     </div>
 
     <div class="quiz-container">
       <div style="text-align:center;">
         <h2 style="font-size:1.4rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary);">🧠 AutoCAD &amp; Revit Mastery Quiz</h2>
-        <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 20px 0;">Select your skill level to start a 10-question challenge set!</p>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 18px 0;">Choose AutoCAD, Revit BIM, or Both, then pick a skill level!</p>
+
+        <!-- Software Track Selector (Dropdown + Pills Synced) -->
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <select id="quiz-software-select" onchange="setQuizSoftware(this.value)" style="padding:10px 16px; border-radius:12px; background:var(--bg-tertiary); border:1px solid var(--border-accent); color:var(--text-primary); font-weight:800; font-size:0.85rem; cursor:pointer;">
+            <option value="all">🎯 Track: Both (AutoCAD + Revit)</option>
+            <option value="AutoCAD">🔴 Track: AutoCAD Only (141)</option>
+            <option value="Revit">🔵 Track: Revit BIM Only (60)</option>
+          </select>
+
+          <button type="button" class="quiz-soft-btn" id="btn-soft-all" onclick="setQuizSoftware('all')" style="padding:9px 14px; border-radius:12px; font-size:0.8rem; font-weight:800; cursor:pointer; border:1px solid var(--accent); background:rgba(56,189,248,0.2); color:#38bdf8;">Both</button>
+          <button type="button" class="quiz-soft-btn" id="btn-soft-autocad" onclick="setQuizSoftware('AutoCAD')" style="padding:9px 14px; border-radius:12px; font-size:0.8rem; font-weight:800; cursor:pointer; border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.1); color:#f87171;">AutoCAD Only</button>
+          <button type="button" class="quiz-soft-btn" id="btn-soft-revit" onclick="setQuizSoftware('Revit')" style="padding:9px 14px; border-radius:12px; font-size:0.8rem; font-weight:800; cursor:pointer; border:1px solid rgba(59,130,246,0.4); background:rgba(59,130,246,0.1); color:#60a5fa;">Revit Only</button>
+        </div>
 
         <!-- Level Selector Buttons -->
         <div class="level-selector-row">
@@ -530,7 +576,10 @@
           <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
         </div>
 
-        <div style="font-size:1.25rem; font-weight:800; margin:20px 0; color:var(--text-primary); line-height:1.4;" id="quiz-question-text">
+        <!-- Per-question Software Identification Badge (AutoCAD vs Revit BIM) -->
+        <div id="quiz-question-meta" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:16px;"></div>
+
+        <div style="font-size:1.25rem; font-weight:800; margin:12px 0 20px 0; color:var(--text-primary); line-height:1.4;" id="quiz-question-text">
           Loading Question...
         </div>
 
@@ -558,27 +607,34 @@
   </main>
 
   <!-- =========================================================================
-       TAB 2: PUBLISHED INSTAGRAM FEED
+       TAB 2: ALL SHORTCUTS LIBRARY (AutoCAD & Revit)
        ========================================================================= -->
   <main class="tab-section" id="tab-feed">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-      <h2 style="font-size:1.35rem; font-weight:900; margin:0;">📸 Published Instagram Feed</h2>
-      <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Posts published from Admin Dashboard</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+      <div>
+        <h2 style="font-size:1.35rem; font-weight:900; margin:0;">📚 All AutoCAD &amp; Revit Shortcuts Library</h2>
+        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Synced 201 AutoCAD CAD + Revit BIM shortcuts</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="setFeedSoftware('all')" id="feed-soft-all" style="padding:8px 14px; border-radius:10px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1px solid var(--accent); background:rgba(56,189,248,0.2); color:#38bdf8;">All (201)</button>
+        <button type="button" onclick="setFeedSoftware('AutoCAD')" id="feed-soft-autocad" style="padding:8px 14px; border-radius:10px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.1); color:#f87171;">AutoCAD (141)</button>
+        <button type="button" onclick="setFeedSoftware('Revit')" id="feed-soft-revit" style="padding:8px 14px; border-radius:10px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1px solid rgba(59,130,246,0.4); background:rgba(59,130,246,0.1); color:#60a5fa;">Revit BIM (60)</button>
+      </div>
     </div>
 
-    <div class="insta-grid" id="pub-feed-grid">
+    <div class="cards-grid" id="pub-feed-grid">
       <!-- Populated dynamically -->
     </div>
   </main>
 
   <!-- =========================================================================
-       TAB 2: SHORTCUT SEARCH HUB
+       TAB 3: SHORTCUT SEARCH HUB
        ========================================================================= -->
   <main class="tab-section" id="tab-search">
     <div style="background:rgba(15, 23, 42, 0.8); border:1px solid var(--border-accent); border-radius:20px; padding:28px; margin-bottom:24px;">
-      <h2 style="font-size:1.35rem; font-weight:900; margin:0 0 16px 0;">🔍 Interactive AutoCAD Shortcut Library</h2>
+      <h2 style="font-size:1.35rem; font-weight:900; margin:0 0 16px 0;">🔍 Interactive AutoCAD &amp; Revit Shortcut Library</h2>
       <div style="display:flex; gap:14px; flex-wrap:wrap;">
-        <input type="text" id="hub-search-input" placeholder="Search shortcut (e.g. TR, F8, LINE), command action, or description..." style="flex:1; min-width:280px; padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.92rem;">
+        <input type="text" id="hub-search-input" placeholder="Search shortcut (e.g. TR, WA, F8, LINE), command action, or description..." style="flex:1; min-width:260px; padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.92rem;">
         <select id="hub-software-filter" style="padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.9rem; font-weight:700;">
           <option value="all">All Software (AutoCAD + Revit)</option>
           <option value="AutoCAD">AutoCAD (CAD)</option>
@@ -586,90 +642,85 @@
         </select>
         <select id="hub-cat-filter" style="padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.9rem; font-weight:700;">
           <option value="all">All Categories</option>
-          <option value="Editing">Editing</option>
-          <option value="Drawing">Drawing</option>
-          <option value="3D Modeling">3D Modeling</option>
-          <option value="Layer Management">Layer Management</option>
-          <option value="Annotation">Annotation</option>
         </select>
       </div>
     </div>
 
-    <div class="insta-grid" id="hub-cards-grid">
+    <div class="cards-grid" id="hub-cards-grid">
       <!-- Populated dynamically -->
     </div>
   </main>
 
   <!-- =========================================================================
-       TAB 3: LEVEL-BASED 10-QUESTION QUIZ GAME
-       ========================================================================= -->
-  <main class="tab-section" id="tab-quiz">
-    <div class="quiz-container">
-      <div style="text-align:center;">
-        <h2 style="font-size:1.4rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary);">🧠 AutoCAD &amp; Revit Mastery Quiz</h2>
-        <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 20px 0;">Select your skill level to start a 10-question challenge set!</p>
-
-        <!-- Level Selector Buttons -->
-        <div class="level-selector-row">
-          <button class="level-btn active-beginner" id="btn-level-beginner">🟢 Beginner (10 Questions)</button>
-          <button class="level-btn" id="btn-level-intermediate">🟡 Intermediate (10 Questions)</button>
-          <button class="level-btn" id="btn-level-advanced">🔴 Advanced (10 Questions)</button>
-        </div>
-      </div>
-
-      <!-- Question Card Body -->
-      <div id="quiz-game-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.88rem; font-weight:800; color:var(--text-secondary);">
-          <span id="quiz-question-counter">Question 1 of 10</span>
-          <span>Score: <strong style="color:var(--accent-green); font-size:1rem;" id="quiz-score-val">0 / 100</strong></span>
-        </div>
-
-        <div class="quiz-progress-bar-wrap">
-          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
-        </div>
-
-        <div style="font-size:1.25rem; font-weight:800; margin:20px 0; color:var(--text-primary); line-height:1.4;" id="quiz-question-text">
-          Loading Question...
-        </div>
-
-        <div id="quiz-options-container">
-          <!-- Options injected here -->
-        </div>
-
-        <div style="margin-top:24px; display:flex; justify-content:flex-end;">
-          <button id="quiz-next-btn" style="padding:12px 24px; background:var(--accent); color:#000; border:none; border-radius:14px; font-weight:900; font-size:0.9rem; cursor:pointer; display:none;">
-            Next Question ➔
-          </button>
-        </div>
-      </div>
-
-      <!-- Final Results Screen -->
-      <div id="quiz-results-screen" style="display:none; text-align:center; padding:20px 0;">
-        <div style="font-size:3.5rem; margin-bottom:10px;">🏆</div>
-        <h2 style="font-size:1.6rem; font-weight:900; margin:0 0 8px 0; color:var(--text-primary);">Level Completed!</h2>
-        <p style="font-size:0.95rem; color:var(--text-secondary); margin:0 0 20px 0;" id="quiz-final-score-text">You scored 80 / 100!</p>
-        <button id="quiz-restart-btn" style="padding:12px 28px; background:var(--accent-green); color:#000; border:none; border-radius:16px; font-weight:900; font-size:0.95rem; cursor:pointer;">
-          🔄 Try Another Quiz Set
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <!-- =========================================================================
-       TAB 4: PRINTABLE PDF CHEAT SHEET
+       TAB 4: PRINTABLE & DOWNLOADABLE MASTER CHEAT SHEET
        ========================================================================= -->
   <main class="tab-section" id="tab-cheatsheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-      <h2 style="font-size:1.35rem; font-weight:900; margin:0;">📄 AutoCAD &amp; Revit Master Cheat Sheet</h2>
-      <button onclick="window.print()" style="padding:12px 24px; background:var(--accent); color:#000; border:none; border-radius:14px; font-weight:900; cursor:pointer; font-size:0.88rem;">
-        🖨️ Print / Save PDF
-      </button>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
+      <div>
+        <h2 style="font-size:1.35rem; font-weight:900; margin:0;">📄 AutoCAD &amp; Revit Master Cheat Sheet</h2>
+        <span style="font-size:0.8rem; color:var(--text-muted);" id="cheatsheet-count-label">Showing all 201 shortcuts</span>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="cheatsheet-software-select" onchange="setCheatSheetSoftware(this.value)" style="padding:10px 14px; background:var(--bg-tertiary); border:1px solid var(--border-accent); border-radius:12px; color:var(--text-primary); font-size:0.82rem; font-weight:700;">
+          <option value="all">View: Both (AutoCAD + Revit)</option>
+          <option value="AutoCAD">View: AutoCAD Only (141)</option>
+          <option value="Revit">View: Revit BIM Only (60)</option>
+        </select>
+
+        <button onclick="downloadCheatSheetCsv('all')" style="padding:10px 14px; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4); border-radius:12px; font-weight:800; cursor:pointer; font-size:0.8rem;">
+          📥 Download Both (.csv)
+        </button>
+        <button onclick="downloadCheatSheetCsv('AutoCAD')" style="padding:10px 14px; background:rgba(239,68,68,0.18); color:#f87171; border:1px solid rgba(239,68,68,0.4); border-radius:12px; font-weight:800; cursor:pointer; font-size:0.8rem;">
+          📥 AutoCAD Only (.csv)
+        </button>
+        <button onclick="downloadCheatSheetCsv('Revit')" style="padding:10px 14px; background:rgba(59,130,246,0.18); color:#60a5fa; border:1px solid rgba(59,130,246,0.4); border-radius:12px; font-weight:800; cursor:pointer; font-size:0.8rem;">
+          📥 Revit Only (.csv)
+        </button>
+        <button onclick="window.print()" style="padding:10px 16px; background:var(--accent); color:#000; border:none; border-radius:12px; font-weight:900; cursor:pointer; font-size:0.82rem;">
+          🖨️ Print / Save PDF
+        </button>
+      </div>
     </div>
 
     <div id="cheatsheet-table-container" style="background:var(--bg-secondary); border:1px solid var(--border-accent); border-radius:20px; padding:24px; overflow-x:auto;">
       <!-- Table populated dynamically -->
     </div>
   </main>
+
+  <!-- User Login / Register Modal (Tracks Quiz History & XP per Account) -->
+  <div class="modal-overlay" id="user-auth-modal" style="display:none;">
+    <div class="modal-card" style="max-width:440px;">
+      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+      <div style="text-align:center; margin-bottom:18px;">
+        <div style="font-size:2.2rem; margin-bottom:6px;">👤</div>
+        <h3 style="margin:0; font-size:1.25rem; font-weight:900; color:var(--text-primary);">Student / Engineer Profile Login</h3>
+        <p style="margin:4px 0 0 0; font-size:0.82rem; color:var(--text-secondary);">Sign in or register locally to save your Quiz History, AutoCAD/Revit scores &amp; XP.</p>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" style="flex:1; padding:10px; border-radius:12px; border:1px solid var(--accent); background:rgba(56,189,248,0.2); color:#38bdf8; font-weight:800; cursor:pointer;">Sign In</button>
+        <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" style="flex:1; padding:10px; border-radius:12px; border:1px solid var(--border); background:var(--bg-tertiary); color:var(--text-secondary); font-weight:800; cursor:pointer;">Create Account</button>
+      </div>
+
+      <form onsubmit="handleUserAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <div id="auth-name-wrap" style="display:none;">
+          <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Full Name *</label>
+          <input type="text" id="auth-name-input" placeholder="e.g. Pradul P" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:var(--bg-primary); border:1px solid var(--border); color:var(--text-primary); font-size:0.88rem;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Username or Email *</label>
+          <input type="text" id="auth-email-input" required placeholder="e.g. pradul@company.com" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:var(--bg-primary); border:1px solid var(--border); color:var(--text-primary); font-size:0.88rem;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Password / 4-Digit PIN *</label>
+          <input type="password" id="auth-pin-input" required placeholder="Enter password or PIN" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:var(--bg-primary); border:1px solid var(--border); color:var(--text-primary); font-size:0.88rem;" />
+        </div>
+        <div id="auth-error-msg" style="display:none; color:#f87171; font-size:0.8rem; font-weight:700; text-align:center;"></div>
+        <button type="submit" id="auth-submit-btn" style="padding:12px; border-radius:12px; border:none; background:var(--accent); color:#000; font-weight:900; font-size:0.9rem; cursor:pointer; margin-top:4px;">Sign In &amp; Load My Points</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Detail Modal Overlay -->
   <div class="modal-overlay" id="detail-modal" style="display:none;">
@@ -725,14 +776,30 @@
       };
     });
 
-    // 1. Render Published Feed
+    // 1. Render All Shortcuts Feed (with AutoCAD / Revit filter)
+    let feedSoftwareFilter = 'all';
+    function setFeedSoftware(sw) {
+      feedSoftwareFilter = sw;
+      const map = { all: 'feed-soft-all', AutoCAD: 'feed-soft-autocad', Revit: 'feed-soft-revit' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.boxShadow = k === sw ? '0 0 14px rgba(56,189,248,0.35)' : 'none';
+        el.style.opacity = k === sw ? '1' : '0.68';
+      });
+      renderPublishedFeed();
+    }
+
     function renderPublishedFeed() {
       const grid = document.getElementById('pub-feed-grid');
+      if (!grid) return;
       grid.innerHTML = '';
 
-      feedPosts.forEach(post => {
-        grid.appendChild(createCadCard(post));
-      });
+      feedPosts
+        .filter(post => feedSoftwareFilter === 'all' || (post.software || 'AutoCAD').toLowerCase() === feedSoftwareFilter.toLowerCase())
+        .forEach(post => {
+          grid.appendChild(createCadCard(post));
+        });
     }
 
     // Helper Card Builder
@@ -744,11 +811,15 @@
       const title = post.action || (post.title ? post.title.replace(/^[^:]+:\s*/, '') : 'Shortcut');
       const desc = post.description || post.desc || '';
       const lessonNum = post.day ? `Lesson ${post.day}` : 'Lesson';
+      const isRevit = (post.software || '').toLowerCase() === 'revit';
 
       card.innerHTML = `
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span class="card-key-tag">${key}</span><span style="font-size:0.68rem; font-weight:800; color:${(post.software||"").toLowerCase()==="revit"?"#60a5fa":"#f87171"}; background:${(post.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.15)":"rgba(239,68,68,0.15)"}; padding:3px 8px; border-radius:8px; border:1px solid ${(post.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.35)":"rgba(239,68,68,0.35)"};">${(post.software||"").toLowerCase()==="revit"?"Revit BIM":"AutoCAD"}</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:12px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="card-key-tag">${key}</span>
+              <span style="font-size:0.68rem; font-weight:800; color:${isRevit ? '#60a5fa' : '#f87171'}; background:${isRevit ? 'rgba(59,130,246,0.15)' : 'rgba(239,68,68,0.15)'}; padding:3px 8px; border-radius:8px; border:1px solid ${isRevit ? 'rgba(59,130,246,0.35)' : 'rgba(239,68,68,0.35)'};">${isRevit ? 'Revit BIM' : 'AutoCAD'}</span>
+            </div>
             <span style="font-size:0.7rem; font-weight:800; color:var(--accent-purple); text-transform:uppercase; background:rgba(168,85,247,0.15); padding:3px 9px; border-radius:8px; border:1px solid rgba(168,85,247,0.3);">${post.difficulty || 'Beginner'}</span>
           </div>
           <h3 style="font-size:1.08rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary); line-height:1.3;">${title}</h3>
@@ -770,31 +841,42 @@
       const key = post.shortcut || post.keys || 'CAD';
       const title = post.action || (post.title ? post.title.replace(/^[^:]+:\s*/, '') : 'Shortcut');
       const desc = post.description || post.desc || '';
-      
+      const isRevit = (post.software || '').toLowerCase() === 'revit';
+      const swLabel = isRevit ? 'Revit BIM' : 'AutoCAD';
+
       let rawSteps = post.steps || post.bullets || post.items || [];
       if (!Array.isArray(rawSteps) || rawSteps.length === 0) {
         rawSteps = [
-          `Type '${key}' in the AutoCAD command terminal or workspace.`,
-          `Follow prompt instructions on screen.`,
-          `Complete your drawing or editing action.`
+          `Type '${key}' in the ${swLabel} command bar or workspace.`,
+          'Follow prompt instructions on screen.',
+          'Complete your modeling or drafting action.'
         ];
       }
 
-      let stepsHtml = rawSteps.map(s => `<li style="margin-bottom:8px;">${s}</li>`).join('');
+      const stepsHtml = rawSteps.map((step, idx) => `
+        <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; background:rgba(30,41,59,0.5); padding:10px 14px; border-radius:12px; border:1px solid var(--border);">
+          <span style="background:${isRevit ? '#3b82f6' : '#ef4444'}; color:#fff; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.75rem; flex-shrink:0;">${idx+1}</span>
+          <span style="font-size:0.9rem; line-height:1.45; color:var(--text-primary);">${step}</span>
+        </div>
+      `).join('');
 
       content.innerHTML = `
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-          <span class="card-key-tag" style="font-size:1.4rem;">${key}</span>
-          <div>
-            <h2 style="margin:0; font-size:1.35rem; font-weight:900;">${title}</h2>
-            <span style="font-size:0.76rem; color:var(--accent); font-weight:700;">${post.day ? 'Lesson ' + post.day + ' • ' : ''}${post.category || 'AutoCAD'} • ${post.difficulty || 'Beginner'}</span>
-          </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <span class="card-key-tag" style="font-size:1.1rem; padding:6px 14px;">${key}</span>
+          <span style="font-size:0.78rem; font-weight:800; color:${isRevit ? '#60a5fa' : '#f87171'}; background:${isRevit ? 'rgba(59,130,246,0.18)' : 'rgba(239,68,68,0.18)'}; padding:5px 12px; border-radius:10px; border:1px solid ${isRevit ? 'rgba(59,130,246,0.4)' : 'rgba(239,68,68,0.4)'};">${swLabel}</span>
+          <span style="font-size:0.8rem; font-weight:700; color:var(--accent-purple); background:rgba(168,85,247,0.15); padding:5px 12px; border-radius:10px; border:1px solid rgba(168,85,247,0.3);">${post.difficulty || 'Beginner'} • ${post.category || 'General'}</span>
         </div>
-        <p style="color:var(--text-secondary); line-height:1.6; font-size:0.92rem;">${desc}</p>
-        <h4 style="margin-top:20px; color:var(--accent); font-size:0.98rem; font-weight:800;">Execution Steps:</h4>
-        <ol style="padding-left:20px; color:var(--text-primary); line-height:1.65; font-size:0.9rem;">${stepsHtml}</ol>
-        ${post.proTip ? `<div style="background:var(--bg-tertiary); padding:14px 18px; border-left:4px solid var(--accent-orange); border-radius:10px; margin-top:20px; font-size:0.86rem; color:#fde68a;"><strong>💡 Pro Tip:</strong> ${post.proTip}</div>` : ''}
-        <button onclick="navigator.clipboard.writeText('${key}'); alert('📋 Copied shortcut key ${key} to clipboard!')" style="width:100%; margin-top:22px; padding:14px; background:var(--accent); color:#000; border:none; border-radius:14px; font-weight:900; font-size:0.92rem; cursor:pointer;">
+        <h2 style="font-size:1.5rem; font-weight:900; margin:0 0 10px 0; color:var(--text-primary);">${title}</h2>
+        <p style="font-size:0.95rem; color:var(--text-secondary); line-height:1.55; margin-bottom:20px;">${desc}</p>
+        <h4 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); margin:0 0 12px 0;">Step-by-Step Guide</h4>
+        <div>${stepsHtml}</div>
+        ${post.proTip ? `
+          <div style="margin-top:16px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); padding:14px 16px; border-radius:14px;">
+            <strong style="color:var(--accent-green); font-size:0.85rem;">💡 Pro Tip:</strong>
+            <p style="margin:4px 0 0 0; font-size:0.88rem; color:var(--text-primary); line-height:1.4;">${post.proTip}</p>
+          </div>
+        ` : ''}
+        <button onclick="navigator.clipboard.writeText('${String(key).replace(/'/g, "\\'")}'); alert('Copied shortcut: ${String(key).replace(/'/g, "\\'")}');" style="width:100%; margin-top:20px; padding:13px; background:var(--accent); color:#000; border:none; border-radius:14px; font-weight:900; font-size:0.95rem; cursor:pointer;">
           📋 Copy Shortcut (${key})
         </button>
       `;
@@ -809,9 +891,7 @@
     const modalBackdrop = document.getElementById('detail-modal');
     if (modalBackdrop) {
       modalBackdrop.onclick = (e) => {
-        if (e.target === modalBackdrop) {
-          modalBackdrop.style.display = 'none';
-        }
+        if (e.target === modalBackdrop) modalBackdrop.style.display = 'none';
       };
     }
 
@@ -821,9 +901,9 @@
       if (!grid) return;
 
       const searchInput = document.getElementById('hub-search-input');
+      const softFilter = document.getElementById('hub-software-filter');
       const catFilter = document.getElementById('hub-cat-filter');
       const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
-      const softFilter = document.getElementById('hub-software-filter');
       const softVal = softFilter ? softFilter.value : 'all';
       const catVal = catFilter ? catFilter.value : 'all';
 
@@ -834,7 +914,7 @@
         const postSoft = post.software || 'AutoCAD';
         const matchesSoft = softVal === 'all' || postSoft.toLowerCase() === softVal.toLowerCase();
         const matchesCat = catVal === 'all' || (post.category || 'General') === catVal;
-        const text = `${post.shortcut || ''} ${post.keys || ''} ${post.action || ''} ${post.title || ''} ${post.description || ''} ${post.desc || ''}`.toLowerCase();
+        const text = `${postSoft} ${post.shortcut || ''} ${post.keys || ''} ${post.action || ''} ${post.title || ''} ${post.description || ''} ${post.desc || ''}`.toLowerCase();
         const matchesSearch = !searchVal || text.includes(searchVal);
         return matchesSoft && matchesCat && matchesSearch;
       });
@@ -849,11 +929,193 @@
     if (softFilterEl) softFilterEl.onchange = renderHub;
     document.getElementById('hub-cat-filter').onchange = renderHub;
 
-    // 3. Level-Based 10-Question Quiz System
+    // 3. Localhost User Accounts + Quiz History + Level-Based 10-Question Quiz System
+    const ACCOUNTS_KEY = 'ludarp_quiz_accounts_v1';
+    const ACTIVE_USER_KEY = 'ludarp_quiz_active_user';
+    const GUEST_STORAGE_KEY = 'ludarp_quiz_user_data';
+    let authMode = 'login';
+
+    function getAccountsMap() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function saveAccountsMap(map) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map));
+    }
+    function getActiveUserKey() {
+      return localStorage.getItem(ACTIVE_USER_KEY) || '';
+    }
+    function defaultProfile(name, email) {
+      return {
+        name: name || 'Guest',
+        email: email || '',
+        highScores: { Beginner: 0, Intermediate: 0, Advanced: 0, AutoCAD: 0, Revit: 0 },
+        totalXp: 0,
+        setsCompleted: 0,
+        history: []
+      };
+    }
+
+    function getQuizUserData() {
+      const userId = getActiveUserKey();
+      if (userId) {
+        const accounts = getAccountsMap();
+        if (accounts[userId]) {
+          const acc = accounts[userId];
+          acc.highScores = acc.highScores || { Beginner: 0, Intermediate: 0, Advanced: 0, AutoCAD: 0, Revit: 0 };
+          acc.history = Array.isArray(acc.history) ? acc.history : [];
+          return acc;
+        }
+      }
+      try {
+        const raw = JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY));
+        if (raw) {
+          raw.highScores = raw.highScores || { Beginner: 0, Intermediate: 0, Advanced: 0, AutoCAD: 0, Revit: 0 };
+          raw.history = Array.isArray(raw.history) ? raw.history : [];
+          return raw;
+        }
+      } catch (e) {}
+      return defaultProfile('Guest', '');
+    }
+
+    function saveQuizUserData(data) {
+      const userId = getActiveUserKey();
+      if (userId) {
+        const accounts = getAccountsMap();
+        if (accounts[userId]) {
+          accounts[userId] = data;
+          saveAccountsMap(accounts);
+          return;
+        }
+      }
+      localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(data));
+    }
+
+    window.openAuthModal = function() {
+      const m = document.getElementById('user-auth-modal');
+      const err = document.getElementById('auth-error-msg');
+      if (err) err.style.display = 'none';
+      if (m) m.style.display = 'flex';
+    };
+    window.closeAuthModal = function() {
+      const m = document.getElementById('user-auth-modal');
+      if (m) m.style.display = 'none';
+    };
+    window.switchAuthMode = function(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const nameWrap = document.getElementById('auth-name-wrap');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const err = document.getElementById('auth-error-msg');
+      if (err) err.style.display = 'none';
+
+      if (mode === 'register') {
+        if (nameWrap) nameWrap.style.display = 'block';
+        if (submitBtn) submitBtn.textContent = 'Create Account & Track My Points';
+        if (regTab) { regTab.style.borderColor = 'var(--accent)'; regTab.style.background = 'rgba(56,189,248,0.2)'; regTab.style.color = '#38bdf8'; }
+        if (loginTab) { loginTab.style.borderColor = 'var(--border)'; loginTab.style.background = 'var(--bg-tertiary)'; loginTab.style.color = 'var(--text-secondary)'; }
+      } else {
+        if (nameWrap) nameWrap.style.display = 'none';
+        if (submitBtn) submitBtn.textContent = 'Sign In & Load My Points';
+        if (loginTab) { loginTab.style.borderColor = 'var(--accent)'; loginTab.style.background = 'rgba(56,189,248,0.2)'; loginTab.style.color = '#38bdf8'; }
+        if (regTab) { regTab.style.borderColor = 'var(--border)'; regTab.style.background = 'var(--bg-tertiary)'; regTab.style.color = 'var(--text-secondary)'; }
+      }
+    };
+
+    window.handleUserAuthSubmit = function(event) {
+      if (event) event.preventDefault();
+      const nameInput = document.getElementById('auth-name-input');
+      const emailInput = document.getElementById('auth-email-input');
+      const pinInput = document.getElementById('auth-pin-input');
+      const errEl = document.getElementById('auth-error-msg');
+
+      const name = nameInput ? nameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+      const pin = pinInput ? pinInput.value.trim() : '';
+      const accounts = getAccountsMap();
+
+      if (!email || !pin) {
+        if (errEl) { errEl.textContent = 'Please enter your username/email and PIN.'; errEl.style.display = 'block'; }
+        return;
+      }
+
+      if (authMode === 'register') {
+        if (!name) {
+          if (errEl) { errEl.textContent = 'Please enter your Full Name to register.'; errEl.style.display = 'block'; }
+          return;
+        }
+        if (accounts[email]) {
+          if (errEl) { errEl.textContent = 'Account already exists! Switch to Sign In.'; errEl.style.display = 'block'; }
+          return;
+        }
+        const profile = defaultProfile(name, email);
+        profile.pin = pin;
+        accounts[email] = profile;
+        saveAccountsMap(accounts);
+        localStorage.setItem(ACTIVE_USER_KEY, email);
+        closeAuthModal();
+        renderScorecard();
+      } else {
+        const existing = accounts[email];
+        if (!existing) {
+          if (errEl) { errEl.textContent = 'Account not found. Click "Create Account" to register!'; errEl.style.display = 'block'; }
+          return;
+        }
+        if (existing.pin !== pin) {
+          if (errEl) { errEl.textContent = 'Incorrect PIN / Password.'; errEl.style.display = 'block'; }
+          return;
+        }
+        localStorage.setItem(ACTIVE_USER_KEY, email);
+        closeAuthModal();
+        renderScorecard();
+      }
+    };
+
+    window.logoutQuizUser = function() {
+      localStorage.removeItem(ACTIVE_USER_KEY);
+      renderScorecard();
+    };
+
+    window.toggleQuizHistory = function() {
+      const panel = document.getElementById('quiz-history-panel');
+      if (!panel) return;
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    };
+
+    window.clearQuizHistory = function() {
+      const data = getQuizUserData();
+      data.history = [];
+      saveQuizUserData(data);
+      renderScorecard();
+    };
+
+    let selectedQuizSoftware = 'all';
     let selectedLevel = 'Beginner';
     let currentQuizPool = [];
     let currentQuizIndex = 0;
     let quizScore = 0;
+
+    window.setQuizSoftware = function(sw) {
+      selectedQuizSoftware = sw || 'all';
+      const sel = document.getElementById('quiz-software-select');
+      if (sel) sel.value = selectedQuizSoftware;
+
+      const styles = {
+        all: { id: 'btn-soft-all', bg: 'rgba(56,189,248,0.22)', border: '#38bdf8' },
+        AutoCAD: { id: 'btn-soft-autocad', bg: 'rgba(239,68,68,0.22)', border: '#f87171' },
+        Revit: { id: 'btn-soft-revit', bg: 'rgba(59,130,246,0.24)', border: '#60a5fa' }
+      };
+      Object.entries(styles).forEach(([k, cfg]) => {
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        const active = k === selectedQuizSoftware;
+        el.style.background = active ? cfg.bg : 'transparent';
+        el.style.borderColor = active ? cfg.border : 'var(--border)';
+        el.style.opacity = active ? '1' : '0.72';
+      });
+
+      startQuizSet();
+    };
 
     const btnBeg = document.getElementById('btn-level-beginner');
     const btnInt = document.getElementById('btn-level-intermediate');
@@ -878,70 +1140,133 @@
       if (gameBody) gameBody.style.display = 'block';
       if (resultsScreen) resultsScreen.style.display = 'none';
 
-      // Filter pool by difficulty level
-      let pool = calendarDb.filter(p => {
+      // Filter by Software Track first (AutoCAD / Revit / Both)
+      const softFiltered = calendarDb.filter(p => {
+        if (!p) return false;
+        if (selectedQuizSoftware === 'all') return true;
+        return (p.software || 'AutoCAD').toLowerCase() === selectedQuizSoftware.toLowerCase();
+      });
+
+      // Filter pool by difficulty level within that track
+      let pool = softFiltered.filter(p => {
         if (selectedLevel === 'Beginner') return (p.difficulty === 'Beginner');
         if (selectedLevel === 'Intermediate') return (p.difficulty === 'Intermediate');
         return (p.difficulty === 'Advanced' || p.difficulty === 'Expert');
       });
 
-      if (pool.length < 10) pool = calendarDb;
+      if (pool.length < 10) pool = softFiltered.length > 0 ? softFiltered : calendarDb;
 
-      // Shuffle and pick 10 questions
-      currentQuizPool = pool.sort(() => 0.5 - Math.random()).slice(0, 10);
+      currentQuizPool = [...pool].sort(() => 0.5 - Math.random()).slice(0, 10);
       currentQuizIndex = 0;
       quizScore = 0;
 
       renderQuizQuestion();
     }
 
-    // ── Quiz User Data Persistence Engine ────────────────────────────────────
-    function getQuizUserData() {
-      return JSON.parse(localStorage.getItem('ludarp_quiz_user_data')) || {
-        highScores: { Beginner: 0, Intermediate: 0, Advanced: 0 },
-        totalXp: 0,
-        setsCompleted: 0
-      };
-    }
-
     function renderScorecard() {
       const data = getQuizUserData();
+      const userId = getActiveUserKey();
+      const activePill = document.getElementById('active-user-pill');
+      const authBtn = document.getElementById('scorecard-auth-btn');
+      const logoutBtn = document.getElementById('scorecard-logout-btn');
+      const headerAuthBtn = document.getElementById('header-auth-btn');
+
+      if (userId) {
+        if (activePill) activePill.textContent = `👤 Signed in: ${data.name}`;
+        if (authBtn) authBtn.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'inline-block';
+        if (headerAuthBtn) headerAuthBtn.textContent = `👤 ${data.name.split(' ')[0]}`;
+      } else {
+        if (activePill) activePill.textContent = '👤 Guest Mode (Sign in to save account history)';
+        if (authBtn) authBtn.style.display = 'inline-block';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        if (headerAuthBtn) headerAuthBtn.textContent = '👤 Sign In';
+      }
+
       const begEl = document.getElementById('high-score-beginner');
       const intEl = document.getElementById('high-score-intermediate');
       const advEl = document.getElementById('high-score-advanced');
+      const acEl = document.getElementById('high-score-autocad');
+      const rvEl = document.getElementById('high-score-revit');
       const rankEl = document.getElementById('user-rank-badge');
+      const histCount = document.getElementById('quiz-history-count');
+      const histList = document.getElementById('quiz-history-list');
 
       if (begEl) begEl.textContent = `${data.highScores.Beginner || 0} / 100`;
       if (intEl) intEl.textContent = `${data.highScores.Intermediate || 0} / 100`;
       if (advEl) advEl.textContent = `${data.highScores.Advanced || 0} / 100`;
+      if (acEl) acEl.textContent = `${data.highScores.AutoCAD || 0} / 100`;
+      if (rvEl) rvEl.textContent = `${data.highScores.Revit || 0} / 100`;
+      if (histCount) histCount.textContent = (data.history || []).length;
 
-      let rank = '🐣 CAD Novice';
-      if (data.totalXp >= 600) rank = '🏆 AutoCAD Master';
-      else if (data.totalXp >= 300) rank = '📐 Drafting Specialist';
-      else if (data.totalXp >= 100) rank = '⚡ CAD Practitioner';
+      let rank = '🐣 CAD & BIM Novice';
+      if (data.totalXp >= 600) rank = '🏆 AutoCAD & Revit Master';
+      else if (data.totalXp >= 300) rank = '📐 Drafting & BIM Specialist';
+      else if (data.totalXp >= 100) rank = '⚡ CAD/BIM Practitioner';
 
-      if (rankEl) rankEl.textContent = `${rank} (${data.totalXp} XP)`;
+      if (rankEl) rankEl.textContent = `${rank} (${data.totalXp} XP • ${data.setsCompleted || 0} quizzes)`;
+
+      if (histList) {
+        const hist = data.history || [];
+        if (hist.length === 0) {
+          histList.innerHTML = '<div style="color:var(--text-muted); padding:10px 0;">No quiz attempts recorded yet. Complete a 10-question set to log your points!</div>';
+        } else {
+          histList.innerHTML = `<table style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border); color:var(--text-muted); font-size:0.74rem;">
+                <th style="padding:6px 8px;">Date &amp; Time</th>
+                <th style="padding:6px 8px;">Track</th>
+                <th style="padding:6px 8px;">Level</th>
+                <th style="padding:6px 8px;">Score</th>
+                <th style="padding:6px 8px;">XP</th>
+              </tr>
+            </thead>
+            <tbody>${hist.slice(0, 25).map(h => `
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                <td style="padding:6px 8px; color:var(--text-secondary);">${h.date}</td>
+                <td style="padding:6px 8px; font-weight:700; color:${h.software === 'Revit' ? '#60a5fa' : h.software === 'AutoCAD' ? '#f87171' : '#38bdf8'};">${h.software === 'all' ? 'AutoCAD + Revit' : h.software}</td>
+                <td style="padding:6px 8px; color:var(--text-primary);">${h.level}</td>
+                <td style="padding:6px 8px; font-weight:800; color:var(--accent-green);">${h.score} / 100</td>
+                <td style="padding:6px 8px; color:var(--accent);">+${h.score} XP</td>
+              </tr>
+            `).join('')}</tbody></table>`;
+        }
+      }
     }
 
     function saveQuizScore(level, score) {
       const data = getQuizUserData();
-      data.setsCompleted += 1;
-      data.totalXp += score;
+      data.setsCompleted = (data.setsCompleted || 0) + 1;
+      data.totalXp = (data.totalXp || 0) + score;
 
       let isNewHigh = false;
       if (score > (data.highScores[level] || 0)) {
         data.highScores[level] = score;
         isNewHigh = true;
       }
+      if (selectedQuizSoftware === 'AutoCAD' && score > (data.highScores.AutoCAD || 0)) {
+        data.highScores.AutoCAD = score;
+      }
+      if (selectedQuizSoftware === 'Revit' && score > (data.highScores.Revit || 0)) {
+        data.highScores.Revit = score;
+      }
 
-      localStorage.setItem('ludarp_quiz_user_data', JSON.stringify(data));
+      data.history = Array.isArray(data.history) ? data.history : [];
+      data.history.unshift({
+        date: new Date().toLocaleString(),
+        software: selectedQuizSoftware === 'all' ? 'Both (CAD+Revit)' : selectedQuizSoftware,
+        level: level,
+        score: score
+      });
+      if (data.history.length > 50) data.history.length = 50;
+
+      saveQuizUserData(data);
       renderScorecard();
       return isNewHigh;
     }
 
     function renderQuizQuestion() {
       if (currentQuizIndex >= 10 || currentQuizIndex >= currentQuizPool.length) {
-        // Finish Quiz Set & Save Progress locally
         const isNewRecord = saveQuizScore(selectedLevel, quizScore);
         const gameBody = document.getElementById('quiz-game-body');
         const resultsScreen = document.getElementById('quiz-results-screen');
@@ -950,8 +1275,9 @@
         if (gameBody) gameBody.style.display = 'none';
         if (resultsScreen) resultsScreen.style.display = 'block';
         if (finalScoreText) {
+          const trackLabel = selectedQuizSoftware === 'all' ? 'AutoCAD + Revit' : selectedQuizSoftware;
           finalScoreText.innerHTML = `
-            Level: <b>${selectedLevel}</b> • Score: <b>${quizScore} / 100</b>
+            Track: <b>${trackLabel}</b> • Level: <b>${selectedLevel}</b> • Score: <b>${quizScore} / 100</b>
             ${isNewRecord ? '<br><span style="color:var(--accent-green); font-size:1.05rem; font-weight:900; display:inline-block; margin-top:8px;">🎉 NEW PERSONAL BEST HIGH SCORE!</span>' : ''}
           `;
         }
@@ -960,25 +1286,41 @@
 
       const q = currentQuizPool[currentQuizIndex] || {};
       const targetKey = q.shortcut || q.keys || 'CAD';
+      const qSoftware = q.software || 'AutoCAD';
+      const isRevit = qSoftware.toLowerCase() === 'revit';
 
       const qCounter = document.getElementById('quiz-question-counter');
       const qScoreVal = document.getElementById('quiz-score-val');
       const qProgressFill = document.getElementById('quiz-progress-fill');
+      const qMeta = document.getElementById('quiz-question-meta');
       const qText = document.getElementById('quiz-question-text');
       const qNextBtn = document.getElementById('quiz-next-btn');
 
-      if (qCounter) qCounter.textContent = `Question ${currentQuizIndex + 1} of 10`;
+      if (qCounter) qCounter.textContent = `Question ${currentQuizIndex + 1} of ${currentQuizPool.length}`;
       if (qScoreVal) qScoreVal.textContent = `${quizScore} / 100`;
-      if (qProgressFill) qProgressFill.style.width = `${((currentQuizIndex + 1) / 10) * 100}%`;
-      if (qText) qText.textContent = `What is the shortcut for "${q.action || q.title || 'this command'}"?`;
+      if (qProgressFill) qProgressFill.style.width = `${((currentQuizIndex + 1) / currentQuizPool.length) * 100}%`;
+
+      if (qMeta) {
+        qMeta.innerHTML = `
+          <span style="font-size:0.75rem; font-weight:900; padding:4px 12px; border-radius:999px; color:${isRevit ? '#93c5fd' : '#fca5a5'}; background:${isRevit ? 'rgba(59,130,246,0.2)' : 'rgba(239,68,68,0.2)'}; border:1px solid ${isRevit ? 'rgba(59,130,246,0.5)' : 'rgba(239,68,68,0.5)'};">
+            ${isRevit ? '🔵 REVIT BIM QUESTION' : '🔴 AUTOCAD QUESTION'}
+          </span>
+          <span style="font-size:0.74rem; font-weight:700; color:var(--text-secondary); background:var(--bg-tertiary); padding:4px 10px; border-radius:999px; border:1px solid var(--border);">
+            ${q.category || 'General'} • ${q.difficulty || selectedLevel}
+          </span>
+        `;
+      }
+
+      if (qText) qText.textContent = `In ${isRevit ? 'Revit BIM' : 'AutoCAD'}, what is the shortcut for "${q.action || q.title || 'this command'}"?`;
       if (qNextBtn) qNextBtn.style.display = 'none';
 
-      // Wrong options
-      const wrongKeys = calendarDb
+      // Wrong options pulled from the same software first
+      const sameSoftWrong = calendarDb
+        .filter(p => (p.software || 'AutoCAD').toLowerCase() === qSoftware.toLowerCase())
         .map(p => p.shortcut || p.keys)
         .filter(k => k && k !== targetKey);
-      
-      const shuffledWrong = wrongKeys.sort(() => 0.5 - Math.random()).slice(0, 3);
+      const uniqueWrong = Array.from(new Set(sameSoftWrong));
+      const shuffledWrong = uniqueWrong.sort(() => 0.5 - Math.random()).slice(0, 3);
       const options = [targetKey, ...shuffledWrong].sort(() => 0.5 - Math.random());
 
       const optionsEl = document.getElementById('quiz-options-container');
@@ -1014,17 +1356,74 @@
 
     const quizRestartBtn = document.getElementById('quiz-restart-btn');
     if (quizRestartBtn) {
-      quizRestartBtn.onclick = () => {
-        startQuizSet();
-      };
+      quizRestartBtn.onclick = () => startQuizSet();
     }
 
-    // 4. Render Printable Master Cheat Sheet Table
+    // 4. Master Cheat Sheet (View Filter + Separate AutoCAD / Revit / Both CSV Downloads)
+    let cheatSheetSoftware = 'all';
+
+    window.setCheatSheetSoftware = function(sw) {
+      cheatSheetSoftware = sw || 'all';
+      const sel = document.getElementById('cheatsheet-software-select');
+      if (sel) sel.value = cheatSheetSoftware;
+      renderCheatSheet();
+    };
+
+    window.downloadCheatSheetCsv = function(filterSw) {
+      const targetSw = filterSw || 'all';
+      const list = calendarDb.filter(p => {
+        if (!p) return false;
+        if (targetSw === 'all') return true;
+        return (p.software || 'AutoCAD').toLowerCase() === targetSw.toLowerCase();
+      });
+      const headers = ['ID', 'Software', 'Shortcut Key', 'Action', 'Title', 'Category', 'Phase', 'Difficulty', 'Description', 'Pro Tip'];
+      const esc = (v) => `"${String(v ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+      const rows = [headers.map(esc).join(',')];
+      list.forEach(item => {
+        rows.push([
+          item.id || '',
+          item.software || 'AutoCAD',
+          item.shortcut || item.keys || '',
+          item.action || '',
+          item.title || '',
+          item.category || '',
+          item.phase || '',
+          item.difficulty || '',
+          item.description || item.desc || '',
+          item.proTip || ''
+        ].map(esc).join(','));
+      });
+      const label = targetSw === 'all' ? 'autocad_and_revit' : targetSw.toLowerCase();
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ludarp_${label}_shortcuts_cheatsheet.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
     function renderCheatSheet() {
       const container = document.getElementById('cheatsheet-table-container');
+      const countLbl = document.getElementById('cheatsheet-count-label');
+      const filtered = calendarDb.filter(p => {
+        if (!p) return false;
+        if (cheatSheetSoftware === 'all') return true;
+        return (p.software || 'AutoCAD').toLowerCase() === cheatSheetSoftware.toLowerCase();
+      });
+
+      if (countLbl) {
+        countLbl.textContent = cheatSheetSoftware === 'all'
+          ? `Showing all ${filtered.length} shortcuts (AutoCAD + Revit BIM)`
+          : `Showing ${filtered.length} ${cheatSheetSoftware} shortcuts`;
+      }
+
       let html = `<table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
         <thead>
           <tr style="border-bottom:2px solid var(--border-accent); color:var(--accent);">
+            <th style="padding:12px;">Software</th>
             <th style="padding:12px;">Shortcut</th>
             <th style="padding:12px;">Action / Description</th>
             <th style="padding:12px;">Category</th>
@@ -1033,12 +1432,13 @@
         </thead>
         <tbody>`;
 
-      calendarDb.forEach(p => {
+      filtered.forEach(p => {
         const key = p.shortcut || p.keys || 'CAD';
         const action = p.action || p.title;
+        const isRevit = (p.software || '').toLowerCase() === 'revit';
         html += `
           <tr style="border-bottom:1px solid var(--border);">
-            <td style="padding:12px;"><span style="font-size:0.72rem; font-weight:800; color:${(p.software||"").toLowerCase()==="revit"?"#60a5fa":"#f87171"}; background:${(p.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.15)":"rgba(239,68,68,0.15)"}; padding:3px 8px; border-radius:8px; border:1px solid ${(p.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.35)":"rgba(239,68,68,0.35)"};">${(p.software||"").toLowerCase()==="revit"?"Revit BIM":"AutoCAD"}</span></td>
+            <td style="padding:12px;"><span style="font-size:0.72rem; font-weight:800; color:${isRevit ? '#60a5fa' : '#f87171'}; background:${isRevit ? 'rgba(59,130,246,0.15)' : 'rgba(239,68,68,0.15)'}; padding:3px 8px; border-radius:8px; border:1px solid ${isRevit ? 'rgba(59,130,246,0.35)' : 'rgba(239,68,68,0.35)'};">${isRevit ? 'Revit BIM' : 'AutoCAD'}</span></td>
             <td style="padding:12px; font-family:'JetBrains Mono',monospace; font-weight:900; color:var(--accent);">${key}</td>
             <td style="padding:12px;"><strong style="color:var(--text-primary);">${action}</strong><br><span style="font-size:0.8rem; color:var(--text-secondary);">${p.description || p.desc || ''}</span></td>
             <td style="padding:12px; color:var(--text-muted); font-weight:600;">${p.category || 'General'}</td>
@@ -1047,13 +1447,13 @@
         `;
       });
 
-      html += `</tbody></table>`;
+      html += '</tbody></table>';
       container.innerHTML = html;
     }
 
     // Safe Init
     try { if (typeof renderScorecard === 'function') renderScorecard(); } catch (e) { console.error('Scorecard init error:', e); }
-    try { if (typeof renderPublishedFeed === 'function') renderPublishedFeed(); } catch (e) { console.error('Published feed init error:', e); }
+    try { if (typeof renderPublishedFeed === 'function') renderPublishedFeed(); } catch (e) { console.error('Feed init error:', e); }
     try {
       const catSel = document.getElementById('hub-cat-filter');
       if (catSel && Array.isArray(calendarDb)) {
