@@ -23,7 +23,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Safely grab datasets
   const publishedList = typeof toolsData !== 'undefined' ? toolsData : [];
   const upcomingList = typeof upcomingData !== 'undefined' ? upcomingData : [];
-  const shortcutsData = (window.ludarpDatabase && window.ludarpDatabase.shortcuts) ? window.ludarpDatabase.shortcuts : [];
+  const baseShortcuts = (window.ludarpDatabase && window.ludarpDatabase.shortcuts) ? window.ludarpDatabase.shortcuts : [];
+  const revitExtra = typeof revitShortcutsData !== 'undefined' && Array.isArray(revitShortcutsData) ? revitShortcutsData : [];
+  const shortcutMap = new Map();
+  [...baseShortcuts, ...revitExtra].forEach(item => {
+    if (item && item.id) shortcutMap.set(item.id, item);
+  });
+  const shortcutsData = Array.from(shortcutMap.values());
 
   // ================= TELEMETRY & ANALYTICS ENGINE =================
   const TELEMETRY_KEY = 'ludarp_civil_telemetry_v1';

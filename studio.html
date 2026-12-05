@@ -466,11 +466,11 @@
         <span style="color: var(--accent); font-size: 1.3rem;">✓</span>
       </h1>
       <p style="margin: 0; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5;">
-        🚀 Daily AutoCAD shortcuts, 2D drafting hacks, and 3D modeling tips for civil engineers & architects.
+        🚀 Daily AutoCAD & Revit BIM shortcuts, 2D drafting hacks, and 3D modeling tips for civil engineers & architects.
       </p>
 
       <div class="hero-stats-row">
-        <div class="stat-badge">⚡ <strong>141</strong> <span>AutoCAD Shortcuts</span></div>
+        <div class="stat-badge">⚡ <strong id="heroShortcutCount">201</strong> <span>AutoCAD &amp; Revit Shortcuts</span></div>
         <div class="stat-badge">🎯 <span>Beginner to Expert</span></div>
         <div class="stat-badge">📐 <strong style="color: var(--accent-green)">2D & 3D</strong> <span>Mastery</span></div>
       </div>
@@ -579,6 +579,11 @@
       <h2 style="font-size:1.35rem; font-weight:900; margin:0 0 16px 0;">🔍 Interactive AutoCAD Shortcut Library</h2>
       <div style="display:flex; gap:14px; flex-wrap:wrap;">
         <input type="text" id="hub-search-input" placeholder="Search shortcut (e.g. TR, F8, LINE), command action, or description..." style="flex:1; min-width:280px; padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.92rem;">
+        <select id="hub-software-filter" style="padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.9rem; font-weight:700;">
+          <option value="all">All Software (AutoCAD + Revit)</option>
+          <option value="AutoCAD">AutoCAD (CAD)</option>
+          <option value="Revit">Revit (BIM)</option>
+        </select>
         <select id="hub-cat-filter" style="padding:14px 18px; background:var(--bg-tertiary); border:1px solid var(--border); border-radius:14px; color:var(--text-primary); font-size:0.9rem; font-weight:700;">
           <option value="all">All Categories</option>
           <option value="Editing">Editing</option>
@@ -674,20 +679,28 @@
     </div>
   </div>
 
-  <script src="calendar_data.js?v=2.2"></script>
+  <script src="ludarp-data.js?v=3.0"></script>
+  <script src="revit-shortcuts-data.js?v=3.0"></script>
+  <script src="calendar_data.js?v=3.0"></script>
   <script>
-    let calendarDb = [];
+    let storedDb = [];
     try {
-      calendarDb = JSON.parse(localStorage.getItem('ludarp_calendar_db')) || [];
-    } catch(e) { calendarDb = []; }
+      storedDb = JSON.parse(localStorage.getItem('ludarp_calendar_db')) || [];
+    } catch(e) { storedDb = []; }
 
-    if (!Array.isArray(calendarDb) || calendarDb.length === 0) {
-      if (typeof CALENDAR_DATA_FROM_FILE !== 'undefined' && Array.isArray(CALENDAR_DATA_FROM_FILE) && CALENDAR_DATA_FROM_FILE.length > 0) {
-        calendarDb = CALENDAR_DATA_FROM_FILE;
-      } else if (typeof autocadCalendar !== 'undefined' && Array.isArray(autocadCalendar)) {
-        calendarDb = autocadCalendar;
-      }
-    }
+    const mergedMap = new Map();
+    const addItems = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(item => { if (item && item.id) mergedMap.set(item.id, item); });
+    };
+    if (window.ludarpDatabase && Array.isArray(window.ludarpDatabase.shortcuts)) addItems(window.ludarpDatabase.shortcuts);
+    if (typeof CALENDAR_DATA_FROM_FILE !== 'undefined') addItems(CALENDAR_DATA_FROM_FILE);
+    if (typeof revitShortcutsData !== 'undefined') addItems(revitShortcutsData);
+    if (Array.isArray(storedDb) && storedDb.length > 0) addItems(storedDb);
+
+    let calendarDb = Array.from(mergedMap.values());
+    const heroCountEl = document.getElementById('heroShortcutCount');
+    if (heroCountEl) heroCountEl.textContent = calendarDb.length;
 
     let rawCompleted = [];
     try {
@@ -735,7 +748,7 @@
       card.innerHTML = `
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span class="card-key-tag">${key}</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span class="card-key-tag">${key}</span><span style="font-size:0.68rem; font-weight:800; color:${(post.software||"").toLowerCase()==="revit"?"#60a5fa":"#f87171"}; background:${(post.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.15)":"rgba(239,68,68,0.15)"}; padding:3px 8px; border-radius:8px; border:1px solid ${(post.software||"").toLowerCase()==="revit"?"rgba(59,130,246,0.35)":"rgba(239,68,68,0.35)"};">${(post.software||"").toLowerCase()==="revit"?"Revit BIM":"AutoCAD"}</span></div>
             <span style="font-size:0.7rem; font-weight:800; color:var(--accent-purple); text-transform:uppercase; background:rgba(168,85,247,0.15); padding:3px 9px; border-radius:8px; border:1px solid rgba(168,85,247,0.3);">${post.difficulty || 'Beginner'}</span>
           </div>
           <h3 style="font-size:1.08rem; font-weight:900; margin:0 0 6px 0; color:var(--text-primary); line-height:1.3;">${title}</h3>
@@ -810,16 +823,20 @@
       const searchInput = document.getElementById('hub-search-input');
       const catFilter = document.getElementById('hub-cat-filter');
       const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const softFilter = document.getElementById('hub-software-filter');
+      const softVal = softFilter ? softFilter.value : 'all';
       const catVal = catFilter ? catFilter.value : 'all';
 
       grid.innerHTML = '';
 
       const filtered = (Array.isArray(calendarDb) ? calendarDb : []).filter(post => {
         if (!post) return false;
+        const postSoft = post.software || 'AutoCAD';
+        const matchesSoft = softVal === 'all' || postSoft.toLowerCase() === softVal.toLowerCase();
         const matchesCat = catVal === 'all' || (post.category || 'General') === catVal;
         const text = `${post.shortcut || ''} ${post.keys || ''} ${post.action || ''} ${post.title || ''} ${post.description || ''} ${post.desc || ''}`.toLowerCase();
         const matchesSearch = !searchVal || text.includes(searchVal);
-        return matchesCat && matchesSearch;
+        return matchesSoft && matchesCat && matchesSearch;
       });
 
       filtered.forEach(post => {
@@ -828,6 +845,8 @@
     }
 
     document.getElementById('hub-search-input').oninput = renderHub;
+    const softFilterEl = document.getElementById('hub-software-filter');
+    if (softFilterEl) softFilterEl.onchange = renderHub;
     document.getElementById('hub-cat-filter').onchange = renderHub;
 
     // 3. Level-Based 10-Question Quiz System
