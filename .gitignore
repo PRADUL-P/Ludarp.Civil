@@ -1,5 +1,6 @@
 scratch/
 .gemini/
 .agents/
+node_modules/
 *.zip
 !downloads/*.zip
