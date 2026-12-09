@@ -458,11 +458,11 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h4 class="text-sm font-bold text-zinc-100">LUDARP pyRevit Toolkit v2.0</h4>
+              <h4 class="text-sm font-bold text-zinc-100">LUDARP pyRevit Toolkit v2.1</h4>
               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">Official Repo</span>
             </div>
             <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
-              Revit ribbon extension for View Filters, Multi-Discipline Views, Levels, Grids, and Calculations.
+              Revit ribbon extension for View Filters, Multi-Discipline Views, Levels, Grid Generator (All 10 Revit Units), and Calculations.
             </p>
           </div>
         </div>
@@ -473,7 +473,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>Tools-for-Revit Repo</span>
             <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
           </a>
-          <button onclick="requestDownloadVerification('filter-override')" 
+          <button onclick="requestDownloadVerification('pyrevit-grid-generator')" 
              class="flex-shrink-0 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg transition-all hover:scale-105">
             <i class="fa-solid fa-file-zipper"></i>
             <span>Download Full Extension (.zip)</span>
