@@ -1155,6 +1155,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       closeToolModal();
       closeGuideModal();
+      if (typeof closePrivacyModal === 'function') closePrivacyModal();
+      if (typeof closeShareModal === 'function') closeShareModal();
+      if (typeof closeDownloadVerification === 'function') closeDownloadVerification();
     }
   });
 
@@ -1798,14 +1801,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= ADMIN PRIVACY & AUTHENTICATION =================
   const ADMIN_AUTH_KEY = 'ludarp_admin_authenticated';
   const ADMIN_PIN_HASH_KEY = 'ludarp_admin_pin_hash';
-  // Pre-computed SHA-256 hashes (no plaintext PINs stored in client source)
+  // Pre-computed SHA-256 hash (built-in default: pradul2026; override anytime via "Change PIN" in Admin)
   const ADMIN_PIN_HASHES = [
-    '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
-    '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
-    '83aebaecf23bc056e7ec78eb42d7664aa01a0370f9c37e2cd5949c9a925f3389',
-    '28ccca2f425de19fd09bf3d8a8d1ba2a9eacb2055fa2dc551a54acfbf658e890',
-    '260abafbaf23e77bb108ac15874a3774f58fea61eccdb1984bc524ee2051dad6',
-    '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'
+    '28ccca2f425de19fd09bf3d8a8d1ba2a9eacb2055fa2dc551a54acfbf658e890'
   ];
 
   async function sha256Hex(str) {
@@ -1830,10 +1828,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const customHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
     const inputHash = await sha256Hex(pin);
-    const lowerHash = await sha256Hex(pin.toLowerCase());
-    const isValid = (customHash && (inputHash === customHash || pin === customHash)) ||
-                    ADMIN_PIN_HASHES.includes(inputHash) ||
-                    ADMIN_PIN_HASHES.includes(lowerHash);
+    // When a custom PIN hash is set, enforce it exclusively rather than falling back to the built-in hash
+    const isValid = customHash
+      ? (inputHash === customHash)
+      : ADMIN_PIN_HASHES.includes(inputHash);
 
     if (isValid) {
       sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
@@ -2238,8 +2236,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.shareViaChannel = function(channel) {
     const tool = state.sharingTool;
     if (!tool) return;
-    const shareUrl = getShareToolUrl(tool.id);
-    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : shareUrl);
+    const { toolHubUrl: shareUrl, directDlUrl } = buildToolLinksForLead(tool);
 
     if (channel === 'whatsapp') {
       shareWhatsApp(tool.id);
@@ -2280,11 +2277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tool) return;
 
     const phoneInput = document.getElementById('shareDirectPhoneInput');
-    const rawPhone = phoneInput ? phoneInput.value.trim() : '';
-    let cleanPhone = rawPhone.replace(/[^0-9]/g, '');
-    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
-      cleanPhone = '91' + cleanPhone;
-    }
+    const cleanPhone = normalizeWhatsAppPhone(phoneInput ? phoneInput.value.trim() : '');
     if (!cleanPhone) {
       showToast('Please enter a valid WhatsApp phone number.', 'fa-brands fa-whatsapp');
       if (phoneInput) phoneInput.focus();
@@ -2292,12 +2285,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     logTelemetryEvent('share', tool.id, { channel: 'whatsapp', title: tool.title, targetPhone: cleanPhone });
-    const toolHubUrl = getShareToolUrl(tool.id);
-    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
+    const { toolHubUrl, directDlUrl } = buildToolLinksForLead(tool);
     const msg = `🚀 *${tool.title}* (${tool.version || 'Latest'}) — Ludarp Civil\n${tool.summary}\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Specs & Web Hub:*\n${toolHubUrl}`;
     window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     showToast(`Opening WhatsApp for +${cleanPhone}...`, 'fa-brands fa-whatsapp');
   };
+
+  window.openPrivacyModal = function() {
+    const modal = document.getElementById('privacyModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  window.closePrivacyModal = function() {
+    const modal = document.getElementById('privacyModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+  };
+
+  const privacyModalEl = document.getElementById('privacyModal');
+  if (privacyModalEl) {
+    privacyModalEl.addEventListener('click', (e) => {
+      if (e.target === privacyModalEl) closePrivacyModal();
+    });
+  }
 
   window.shareActiveModalTool = function() {
     if (state.activeModalTool) {

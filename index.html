@@ -87,13 +87,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=3.5" />
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=3.9" />
 
   <!-- Compiled Local Tailwind CSS (No external CDN dependency) -->
-  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=3.5" />
+  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=3.9" />
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="assets/css/hub-style.css?v=3.5" />
+  <link rel="stylesheet" href="assets/css/hub-style.css?v=3.9" />
 </head>
 
 <body class="blueprint-grid-bg transition-colors duration-300">
@@ -119,7 +119,7 @@
       <!-- Navigation & Action Buttons -->
       <div class="flex items-center gap-3">
         <!-- Quiz & Cheat Sheet Link -->
-        <a href="studio.html?v=3.5" 
+        <a href="studio.html?v=3.9" 
            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 border border-pink-500/30 transition-all hover:scale-105 shadow-sm"
            title="Open AutoCAD & Revit Quiz, Shortcuts & Cheat Sheet">
           <i class="fa-solid fa-graduation-cap"></i>
@@ -407,13 +407,29 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-4 text-xs text-slate-400">
-        <a href="https://github.com/PRADUL-P" target="_blank" class="hover:text-brand-cyan transition-colors flex items-center gap-1.5">
-          <i class="fa-brands fa-github text-sm"></i> GitHub Profile
+      <div class="flex items-center justify-center flex-wrap gap-4 text-xs text-slate-400">
+        <a href="https://github.com/PRADUL-P" target="_blank" rel="noopener noreferrer" class="hover:text-brand-cyan transition-colors flex items-center gap-1.5">
+          <i class="fa-brands fa-github text-sm"></i> GitHub
+        </a>
+        <span>•</span>
+        <a href="https://www.youtube.com/@PRADUL-P" target="_blank" rel="noopener noreferrer" class="hover:text-brand-cyan transition-colors flex items-center gap-1.5">
+          <i class="fa-brands fa-youtube text-red-400 text-sm"></i> YouTube
+        </a>
+        <span>•</span>
+        <a href="mailto:ludarp.public@gmail.com" class="hover:text-brand-cyan transition-colors flex items-center gap-1.5">
+          <i class="fa-regular fa-envelope text-sm"></i> Email
+        </a>
+        <span>•</span>
+        <a href="https://wa.me/919497766902" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> WhatsApp
         </a>
         <span>•</span>
         <button id="footerGuideTrigger" class="hover:text-brand-cyan transition-colors">
           Installation Guide
+        </button>
+        <span>•</span>
+        <button type="button" onclick="openPrivacyModal()" class="hover:text-brand-cyan transition-colors">
+          Privacy &amp; Terms
         </button>
       </div>
 
@@ -794,6 +810,9 @@
           <i class="fa-solid fa-paper-plane text-sm"></i>
           <span>Submit &amp; Send Download Link</span>
         </button>
+        <p class="text-[10px] text-slate-500 text-center">
+          Contact details are used only to deliver requested tool links. <button type="button" onclick="openPrivacyModal()" class="text-sky-400 hover:underline">Privacy &amp; Terms</button>
+        </p>
       </form>
 
       <!-- SUCCESS VIEW (SHOWN AFTER SUBMITTING DETAILS - NO AUTO DOWNLOAD) -->
@@ -1173,6 +1192,44 @@
     </div>
   </div>
 
+  <!-- ================= PRIVACY POLICY & MIT DISCLAIMER MODAL ================= -->
+  <div id="privacyModal" class="modal-overlay hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="modal-content relative w-full max-w-2xl bg-slate-900 border border-slate-700 dark:border-brand-border rounded-2xl shadow-2xl overflow-hidden flex flex-col" style="max-height: 85vh;">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/90">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-brand-cyan border border-brand-cyan/30 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Privacy Policy &amp; Terms of Use</h3>
+            <p class="text-xs text-slate-400">Ludarp Civil Tools Hub &bull; Pradul P</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePrivacyModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+          <h4 class="font-bold text-brand-cyan">1. Data We Collect &amp; How It Is Used</h4>
+          <p class="text-slate-400">When you request a tool download link or create a Quiz Cloud Sync profile, your submitted Name, Email Address, WhatsApp Number, and optional Organization/Role are used strictly to deliver your requested file links, provide CAD/BIM support, and save your quiz history across sessions. We never sell or share your contact details with third parties.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+          <h4 class="font-bold text-emerald-400">2. Email &amp; WhatsApp Delivery</h4>
+          <p class="text-slate-400">Download requests with a valid Email ID receive the download link immediately via automated email from <strong class="text-slate-200">ludarp.public@gmail.com</strong>. WhatsApp requests require manual admin review and are sent from <strong class="text-slate-200">+91 94977 66902</strong>, which may take additional time.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+          <h4 class="font-bold text-amber-400">3. Open-Source MIT License &amp; Engineering Disclaimer</h4>
+          <p class="text-slate-400">All AutoCAD AutoLISP scripts, pyRevit extensions, shortcuts, and desktop utilities on Ludarp Civil are published under the MIT License and provided "as is" without warranty. Engineers and BIM modelers remain responsible for checking drawings, models, quantities, and standards before project submission.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+          <h4 class="font-bold text-slate-200">4. Data Deletion &amp; Contact</h4>
+          <p class="text-slate-400">To update or remove your submitted contact record at any time, email <a href="mailto:ludarp.public@gmail.com" class="text-brand-cyan hover:underline">ludarp.public@gmail.com</a> or message <a href="https://wa.me/919497766902" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">+91 94977 66902</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TOAST NOTIFICATION ================= -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-brand-cyan/40 text-slate-100 text-xs font-semibold shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all">
     <i id="toastIcon" class="fa-solid fa-circle-check text-brand-cyan"></i>
@@ -1180,9 +1237,9 @@
   </div>
 
   <!-- Scripts (Versioned for cache-busting) -->
-  <script src="assets/js/ludarp-data.js?v=3.8"></script>
-  <script src="assets/js/revit-shortcuts-data.js?v=3.8"></script>
-  <script src="assets/js/tools-data.js?v=3.8"></script>
-  <script src="assets/js/hub-app.js?v=3.8"></script>
+  <script src="assets/js/ludarp-data.js?v=3.9"></script>
+  <script src="assets/js/revit-shortcuts-data.js?v=3.9"></script>
+  <script src="assets/js/tools-data.js?v=3.9"></script>
+  <script src="assets/js/hub-app.js?v=3.9"></script>
 </body>
 </html>
