@@ -1187,7 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= GOOGLE SHEETS LIVE SYNC =================
   const GOOGLE_SHEET_KEY = 'ludarp_google_sheet_webhook';
   // Paste your deployed Google Apps Script Web App URL (ends in /exec) here so ALL visitors sync automatically:
-  const DEFAULT_GOOGLE_SHEET_WEBHOOK = '';
+  const DEFAULT_GOOGLE_SHEET_WEBHOOK = 'https://script.google.com/macros/s/AKfycbxIPuWX-vPsjSGW-J9N4ArqkrtUOUfs4PFyHk9AvAm0v1d6QOZz947l5HBsh15UhEnA/exec';
 
   function getGoogleSheetUrl() {
     return localStorage.getItem(GOOGLE_SHEET_KEY) || DEFAULT_GOOGLE_SHEET_WEBHOOK || '';
