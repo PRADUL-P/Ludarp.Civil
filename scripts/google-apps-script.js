@@ -71,6 +71,68 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // 0B. SYNC QUIZ PROFILE / ATTEMPT HISTORY ACROSS DEVICES
+    if ((data.action === "sync_quiz_attempt" || data.action === "save_quiz_profile") && data.email) {
+      var emailKey = String(data.email || "").trim().toLowerCase();
+      var userNameQ = String(data.name || "Learner").trim();
+      var nowStr = new Date().toLocaleString();
+
+      // Append quiz attempt to "Quiz History" if attempt data present
+      if (data.action === "sync_quiz_attempt" && data.attempt) {
+        var qhSheet = ss.getSheetByName("Quiz History") || ss.insertSheet("Quiz History");
+        if (qhSheet.getLastRow() === 0) {
+          qhSheet.appendRow(["Timestamp", "User Name", "Email / Username", "Track", "Level", "Score", "Total XP"]);
+          qhSheet.setFrozenRows(1);
+        }
+        qhSheet.appendRow([
+          data.attempt.date || nowStr,
+          userNameQ,
+          emailKey,
+          data.attempt.software || "Both",
+          data.attempt.level || "Beginner",
+          data.attempt.score || 0,
+          data.profile && data.profile.totalXp ? data.profile.totalXp : (data.attempt.score || 0)
+        ]);
+      }
+
+      // Upsert full profile snapshot into "Quiz Profiles"
+      if (data.profile) {
+        var qpSheet = ss.getSheetByName("Quiz Profiles") || ss.insertSheet("Quiz Profiles");
+        if (qpSheet.getLastRow() === 0) {
+          qpSheet.appendRow(["Updated At", "Email / Username", "Full Name", "PIN Hash", "Profile JSON"]);
+          qpSheet.setFrozenRows(1);
+        }
+        var lastRow = qpSheet.getLastRow();
+        var targetRow = -1;
+        if (lastRow > 1) {
+          var emailsCol = qpSheet.getRange(2, 2, lastRow - 1, 1).getValues();
+          for (var r = 0; r < emailsCol.length; r++) {
+            if (String(emailsCol[r][0] || "").trim().toLowerCase() === emailKey) {
+              targetRow = r + 2;
+              break;
+            }
+          }
+        }
+        var rowValues = [
+          nowStr,
+          emailKey,
+          userNameQ,
+          String(data.pinHash || data.profile.pinHash || ""),
+          JSON.stringify(data.profile)
+        ];
+        if (targetRow !== -1) {
+          qpSheet.getRange(targetRow, 1, 1, 5).setValues([rowValues]);
+        } else {
+          qpSheet.appendRow(rowValues);
+        }
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        action: data.action
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var sheet = ss.getSheetByName("Leads") || ss.getActiveSheet();
     
     // Auto-create header row with styling if sheet is blank
@@ -270,9 +332,50 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  return ContentService.createTextOutput(JSON.stringify({
+  var params = (e && e.parameter) ? e.parameter : {};
+  var callback = params.callback ? String(params.callback).replace(/[^a-zA-Z0-9_$.]/g, "") : "";
+  var action = params.action || "ping";
+  var resultObj = {
     status: "online",
-    service: "Ludarp Civil Leads Sync & Auto-Mailer API",
+    service: "Ludarp Civil Leads, Shortcuts & Quiz Cloud Sync API",
     activeTime: new Date().toISOString()
-  })).setMimeType(ContentService.MimeType.JSON);
+  };
+
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (action === "get_quiz_profile" && params.email) {
+      var targetEmail = String(params.email).trim().toLowerCase();
+      var qpSheet = ss.getSheetByName("Quiz Profiles");
+      resultObj = { status: "not_found" };
+      if (qpSheet && qpSheet.getLastRow() > 1) {
+        var rows = qpSheet.getRange(2, 1, qpSheet.getLastRow() - 1, 5).getValues();
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i][1] || "").trim().toLowerCase() === targetEmail) {
+            resultObj = {
+              status: "found",
+              pinHash: String(rows[i][3] || ""),
+              profile: JSON.parse(rows[i][4] || "{}")
+            };
+            break;
+          }
+        }
+      }
+    } else {
+      var leadsSheet = ss.getSheetByName("Leads") || ss.getActiveSheet();
+      var scSheet = ss.getSheetByName("Shortcuts Database");
+      var qhSheet = ss.getSheetByName("Quiz History");
+      resultObj.leadsCount = leadsSheet ? Math.max(0, leadsSheet.getLastRow() - 1) : 0;
+      resultObj.shortcutsCount = scSheet ? Math.max(0, scSheet.getLastRow() - 1) : 0;
+      resultObj.quizAttemptsCount = qhSheet ? Math.max(0, qhSheet.getLastRow() - 1) : 0;
+    }
+  } catch (err) {
+    resultObj = { status: "error", message: err.toString() };
+  }
+
+  var jsonText = JSON.stringify(resultObj);
+  if (callback) {
+    return ContentService.createTextOutput(callback + "(" + jsonText + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(jsonText).setMimeType(ContentService.MimeType.JSON);
 }

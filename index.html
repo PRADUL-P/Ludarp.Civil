@@ -83,17 +83,17 @@
   <link rel="icon" href="profile.jpg" type="image/jpeg" />
   <link rel="apple-touch-icon" href="profile.jpg" />
 
-  <!-- Fonts & CDN Icons -->
+  <!-- Fonts & Local Icons (Zero External Icon CDN Dependency) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=3.4" />
 
   <!-- Compiled Local Tailwind CSS (No external CDN dependency) -->
-  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=3.3" />
+  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=3.4" />
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="assets/css/hub-style.css?v=3.3" />
+  <link rel="stylesheet" href="assets/css/hub-style.css?v=3.4" />
 </head>
 
 <body class="blueprint-grid-bg transition-colors duration-300">
@@ -119,7 +119,7 @@
       <!-- Navigation & Action Buttons -->
       <div class="flex items-center gap-3">
         <!-- Quiz & Cheat Sheet Link -->
-        <a href="studio.html?v=3.3" 
+        <a href="studio.html?v=3.4" 
            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 border border-pink-500/30 transition-all hover:scale-105 shadow-sm"
            title="Open AutoCAD & Revit Quiz, Shortcuts & Cheat Sheet">
           <i class="fa-solid fa-graduation-cap"></i>
@@ -374,11 +374,11 @@
             <p class="text-xs text-slate-400">Practice 201 AutoCAD &amp; Revit shortcuts with level quizzes, searchable cards, and printable cheat sheets.</p>
           </div>
         </div>
-        <a href="studio.html?v=3.3" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-all flex-shrink-0">
+        <a href="studio.html?v=3.4" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-all flex-shrink-0">
           <i class="fa-solid fa-up-right-from-square"></i> Open Fullscreen
         </a>
       </div>
-      <iframe id="studioFrame" src="studio.html?v=3.3" class="w-full h-[85vh] rounded-2xl border border-slate-800 shadow-2xl bg-slate-950" loading="lazy"></iframe>
+      <iframe id="studioFrame" src="studio.html?v=3.4" class="w-full h-[85vh] rounded-2xl border border-slate-800 shadow-2xl bg-slate-950" loading="lazy"></iframe>
     </div>
 
     <!-- Empty State Container -->
@@ -1097,6 +1097,10 @@
                 <i class="fa-solid fa-floppy-disk text-xs"></i>
                 <span>Save</span>
               </button>
+              <button onclick="testGoogleSheetConnection()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all" title="Verify live connection and row counts with your Google Sheet">
+                <i class="fa-solid fa-plug-circle-check text-xs"></i>
+                <span>Test</span>
+              </button>
               <button onclick="syncAllLeadsToGoogleSheet()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all" title="Push all registered leads to your connected Google Sheet">
                 <i class="fa-solid fa-cloud-arrow-up text-brand-cyan text-xs"></i>
                 <span>Sync Leads</span>
@@ -1190,9 +1194,9 @@
   </div>
 
   <!-- Scripts (Versioned for cache-busting) -->
-  <script src="assets/js/ludarp-data.js?v=3.3"></script>
-  <script src="assets/js/revit-shortcuts-data.js?v=3.3"></script>
-  <script src="assets/js/tools-data.js?v=3.3"></script>
-  <script src="assets/js/hub-app.js?v=3.3"></script>
+  <script src="assets/js/ludarp-data.js?v=3.4"></script>
+  <script src="assets/js/revit-shortcuts-data.js?v=3.4"></script>
+  <script src="assets/js/tools-data.js?v=3.4"></script>
+  <script src="assets/js/hub-app.js?v=3.4"></script>
 </body>
 </html>

@@ -7,7 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/studio-style.css?v=3.3">
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=3.4">
+  <link rel="stylesheet" href="assets/css/studio-style.css?v=3.4">
   <style>
     :root {
       --bg-primary: #060911;
@@ -724,8 +725,8 @@
     </div>
   </div>
 
-  <script src="assets/js/ludarp-data.js?v=3.3"></script>
-  <script src="assets/js/revit-shortcuts-data.js?v=3.3"></script>
+  <script src="assets/js/ludarp-data.js?v=3.4"></script>
+  <script src="assets/js/revit-shortcuts-data.js?v=3.4"></script>
   <script>
     let storedDb = [];
     try {
@@ -921,11 +922,62 @@
     if (softFilterEl) softFilterEl.onchange = renderHub;
     document.getElementById('hub-cat-filter').onchange = renderHub;
 
-    // 3. Localhost User Accounts + Quiz History + Level-Based 10-Question Quiz System
+    // 3. Multi-Device User Accounts (Local + Google Sheets Cloud Sync) + Quiz History
     const ACCOUNTS_KEY = 'ludarp_quiz_accounts_v1';
     const ACTIVE_USER_KEY = 'ludarp_quiz_active_user';
     const GUEST_STORAGE_KEY = 'ludarp_quiz_user_data';
+    const GOOGLE_SHEET_KEY = 'ludarp_google_sheet_webhook';
+    const DEFAULT_GOOGLE_SHEET_WEBHOOK = '';
     let authMode = 'login';
+
+    function getSheetWebhookUrl() {
+      return localStorage.getItem(GOOGLE_SHEET_KEY) || DEFAULT_GOOGLE_SHEET_WEBHOOK || '';
+    }
+
+    async function hashQuizPin(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(str);
+        const digest = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return str;
+    }
+
+    async function syncQuizToCloud(action, payloadObj) {
+      const url = getSheetWebhookUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: action }, payloadObj))
+        });
+      } catch (e) {}
+    }
+
+    function fetchCloudQuizProfile(email) {
+      return new Promise((resolve) => {
+        const url = getSheetWebhookUrl();
+        if (!url || !email) return resolve(null);
+        const cb = '__ludarpQuizProf_' + Date.now();
+        const sc = document.createElement('script');
+        let done = false;
+        const finish = (val) => {
+          if (done) return;
+          done = true;
+          try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          resolve(val);
+        };
+        window[cb] = (res) => finish(res && res.status === 'found' ? res : null);
+        sc.onerror = () => finish(null);
+        setTimeout(() => finish(null), 6000);
+        const sep = url.includes('?') ? '&' : '?';
+        sc.src = `${url}${sep}action=get_quiz_profile&email=${encodeURIComponent(email)}&callback=${encodeURIComponent(cb)}`;
+        document.body.appendChild(sc);
+      });
+    }
 
     function getAccountsMap() {
       try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; } catch (e) { return {}; }
@@ -1014,7 +1066,7 @@
       }
     };
 
-    window.handleUserAuthSubmit = function(event) {
+    window.handleUserAuthSubmit = async function(event) {
       if (event) event.preventDefault();
       const nameInput = document.getElementById('auth-name-input');
       const emailInput = document.getElementById('auth-email-input');
@@ -1031,6 +1083,8 @@
         return;
       }
 
+      const pinHash = await hashQuizPin(pin);
+
       if (authMode === 'register') {
         if (!name) {
           if (errEl) { errEl.textContent = 'Please enter your Full Name to register.'; errEl.style.display = 'block'; }
@@ -1041,21 +1095,42 @@
           return;
         }
         const profile = defaultProfile(name, email);
-        profile.pin = pin;
+        profile.pinHash = pinHash;
         accounts[email] = profile;
         saveAccountsMap(accounts);
         localStorage.setItem(ACTIVE_USER_KEY, email);
+        syncQuizToCloud('save_quiz_profile', { email: email, name: name, pinHash: pinHash, profile: profile });
         closeAuthModal();
         renderScorecard();
       } else {
-        const existing = accounts[email];
+        let existing = accounts[email];
+        if (!existing && getSheetWebhookUrl()) {
+          if (errEl) { errEl.textContent = 'Checking cloud account...'; errEl.style.color = '#38bdf8'; errEl.style.display = 'block'; }
+          const cloudRes = await fetchCloudQuizProfile(email);
+          if (cloudRes && cloudRes.profile) {
+            existing = cloudRes.profile;
+            existing.pinHash = cloudRes.pinHash || existing.pinHash;
+            accounts[email] = existing;
+            saveAccountsMap(accounts);
+          }
+        }
+        if (errEl) errEl.style.color = '#f87171';
         if (!existing) {
           if (errEl) { errEl.textContent = 'Account not found. Click "Create Account" to register!'; errEl.style.display = 'block'; }
           return;
         }
-        if (existing.pin !== pin) {
+        const storedHash = existing.pinHash || '';
+        const legacyMatch = existing.pin && existing.pin === pin;
+        if (!legacyMatch && storedHash !== pinHash) {
           if (errEl) { errEl.textContent = 'Incorrect PIN / Password.'; errEl.style.display = 'block'; }
           return;
+        }
+        // Migrate legacy plaintext PIN to hash if present
+        if (existing.pin) {
+          existing.pinHash = pinHash;
+          delete existing.pin;
+          accounts[email] = existing;
+          saveAccountsMap(accounts);
         }
         localStorage.setItem(ACTIVE_USER_KEY, email);
         closeAuthModal();
@@ -1078,6 +1153,10 @@
       const data = getQuizUserData();
       data.history = [];
       saveQuizUserData(data);
+      const userId = getActiveUserKey();
+      if (userId) {
+        syncQuizToCloud('save_quiz_profile', { email: userId, name: data.name, pinHash: data.pinHash || '', profile: data });
+      }
       renderScorecard();
     };
 
@@ -1253,6 +1332,16 @@
       if (data.history.length > 50) data.history.length = 50;
 
       saveQuizUserData(data);
+      const activeId = getActiveUserKey();
+      if (activeId) {
+        syncQuizToCloud('sync_quiz_attempt', {
+          email: activeId,
+          name: data.name,
+          pinHash: data.pinHash || '',
+          attempt: data.history[0],
+          profile: data
+        });
+      }
       renderScorecard();
       return isNewHigh;
     }

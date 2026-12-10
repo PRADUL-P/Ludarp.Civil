@@ -1199,13 +1199,75 @@ document.addEventListener('DOMContentLoaded', () => {
     const url = input.value.trim();
     if (url) {
       localStorage.setItem(GOOGLE_SHEET_KEY, url);
-      showToast('Google Sheet Web App URL connected!', 'fa-table');
+      showToast('Google Sheet Web App URL saved!', 'fa-table');
       renderAnalyticsModal();
+      testGoogleSheetConnection();
     } else {
       localStorage.removeItem(GOOGLE_SHEET_KEY);
       showToast('Google Sheet disconnected', 'fa-trash-can');
       renderAnalyticsModal();
     }
+  };
+
+  window.testGoogleSheetConnection = function() {
+    const url = getGoogleSheetUrl();
+    const badge = document.getElementById('googleSheetStatusBadge');
+    if (!url) {
+      showToast('Please paste your Google Apps Script Web App URL (/exec) first.', 'fa-circle-exclamation');
+      return;
+    }
+    if (badge) {
+      badge.textContent = 'Checking...';
+      badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-sky-500/20 text-sky-300 border border-sky-500/30';
+    }
+    const cbName = '__ludarpSheetPing_' + Date.now();
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    window[cbName] = (res) => {
+      settled = true;
+      cleanup();
+      if (res && res.status === 'online') {
+        if (badge) {
+          badge.textContent = `Live (${res.leadsCount || 0} Leads • ${res.shortcutsCount || 0} Shortcuts • ${res.quizAttemptsCount || 0} Quiz)`;
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        }
+        showToast(`Connected to Google Sheet! ${res.leadsCount || 0} Leads & ${res.shortcutsCount || 0} Shortcuts synced.`, 'fa-circle-check');
+      } else {
+        if (badge) {
+          badge.textContent = 'Error Response';
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        }
+        showToast('Google Sheet returned an unexpected response.', 'fa-triangle-exclamation');
+      }
+    };
+
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (badge) {
+        badge.textContent = 'Connection Failed';
+        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+      showToast('Could not reach Web App URL. Verify deployment "Who has access: Anyone".', 'fa-triangle-exclamation');
+    };
+
+    setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        cleanup();
+      }
+    }, 8000);
+
+    const sep = url.includes('?') ? '&' : '?';
+    script.src = `${url}${sep}action=ping&callback=${encodeURIComponent(cbName)}`;
+    document.body.appendChild(script);
   };
 
   async function postLeadToGoogleSheet(payloadObj) {
@@ -1667,21 +1729,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ================= ADMIN PRIVACY & AUTHENTICATION =================
   const ADMIN_AUTH_KEY = 'ludarp_admin_authenticated';
-  const ADMIN_PIN_KEY = 'ludarp_admin_pin';
-  const DEFAULT_ACCEPTED_PINS = ['admin', '1234', 'pradul', 'pradul2026', 'ludarp', 'admin123'];
+  const ADMIN_PIN_HASH_KEY = 'ludarp_admin_pin_hash';
+  // Pre-computed SHA-256 hashes (no plaintext PINs stored in client source)
+  const ADMIN_PIN_HASHES = [
+    '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
+    '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+    '83aebaecf23bc056e7ec78eb42d7664aa01a0370f9c37e2cd5949c9a925f3389',
+    '28ccca2f425de19fd09bf3d8a8d1ba2a9eacb2055fa2dc551a54acfbf658e890',
+    '260abafbaf23e77bb108ac15874a3774f58fea61eccdb1984bc524ee2051dad6',
+    '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'
+  ];
+
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = new TextEncoder().encode(str);
+      const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return str;
+  }
 
   function isAdminAuthenticated() {
     return sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true';
   }
 
-  window.handleAdminAuth = function(event) {
+  window.handleAdminAuth = async function(event) {
     if (event) event.preventDefault();
     const pinInput = document.getElementById('adminPinInput');
     const errorEl = document.getElementById('adminAuthError');
     const pin = pinInput ? pinInput.value.trim() : '';
+    if (!pin) return;
 
-    const customPin = localStorage.getItem(ADMIN_PIN_KEY);
-    const isValid = (customPin && pin === customPin) || DEFAULT_ACCEPTED_PINS.includes(pin.toLowerCase());
+    const customHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+    const inputHash = await sha256Hex(pin);
+    const lowerHash = await sha256Hex(pin.toLowerCase());
+    const isValid = (customHash && (inputHash === customHash || pin === customHash)) ||
+                    ADMIN_PIN_HASHES.includes(inputHash) ||
+                    ADMIN_PIN_HASHES.includes(lowerHash);
 
     if (isValid) {
       sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
@@ -1722,15 +1806,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  window.handleChangeAdminPin = function() {
+  window.handleChangeAdminPin = async function() {
     if (!isAdminAuthenticated()) return;
-    const newPin = prompt('Enter new Admin PIN (leave empty to keep defaults: admin, 1234, pradul):');
+    const newPin = prompt('Enter new custom Admin PIN (leave empty to reset to defaults):');
     if (newPin !== null) {
       if (newPin.trim()) {
-        localStorage.setItem(ADMIN_PIN_KEY, newPin.trim());
-        showToast('New Admin PIN saved successfully!', 'fa-circle-check');
+        const hashed = await sha256Hex(newPin.trim());
+        localStorage.setItem(ADMIN_PIN_HASH_KEY, hashed);
+        showToast('New Admin PIN saved securely (hashed)!', 'fa-circle-check');
       } else {
-        localStorage.removeItem(ADMIN_PIN_KEY);
+        localStorage.removeItem(ADMIN_PIN_HASH_KEY);
         showToast('Reset to default Admin PINs', 'fa-rotate');
       }
     }
