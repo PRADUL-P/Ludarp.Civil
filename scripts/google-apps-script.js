@@ -195,7 +195,7 @@ function doPost(e) {
     // 1. AUTOMATIC EMAIL FROM ADMIN (PRADUL) TO USER
     if (userEmail && userEmail !== "N/A" && userEmail.indexOf("@") !== -1) {
       try {
-        var subject = "⚡ Download Link: " + toolTitle + " — Ludarp Civil";
+        var subject = "Download Link: " + toolTitle + " - Ludarp Civil";
         var safeName = escapeHtml_(userName);
         var safeTitle = escapeHtml_(toolTitle);
         var safeCmd = escapeHtml_(command);
@@ -214,7 +214,7 @@ function doPost(e) {
               '<div style="font-size: 11px; color: #38bdf8; font-weight: bold; text-transform: uppercase; margin-bottom: 6px;">Verified File Access</div>' +
               '<div style="font-size: 17px; font-weight: bold; color: #ffffff; margin-bottom: 18px;">' + safeTitle + '</div>' +
               '<a href="' + escapeHtml_(downloadUrl) + '" target="_blank" style="display: inline-block; background-color: #38bdf8; color: #0f172a; text-decoration: none; padding: 13px 30px; border-radius: 10px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);">' +
-                '📥 Download File Now' +
+                '&darr; Download File Now' +
               '</a>' +
             '</div>' +
             '<div style="background-color: #1e293b; border-radius: 10px; padding: 16px; margin-bottom: 24px;">' +
@@ -226,11 +226,11 @@ function doPost(e) {
             '</p>' +
             '<div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #1e293b;">' +
               '<p style="margin: 0; font-size: 14px; font-weight: bold; color: #f1f5f9;">Pradul P</p>' +
-              '<p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b;">Civil &amp; Structural Engineer • Creator of Ludarp Civil</p>' +
+              '<p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b;">Civil &amp; Structural Engineer &bull; Creator of Ludarp Civil</p>' +
             '</div>' +
           '</div>' +
           '<div style="background-color: #0b1120; padding: 16px 24px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b;">' +
-            '© Ludarp Civil • Open Source AEC Automation' +
+            '&copy; Ludarp Civil &bull; Open Source AEC Automation' +
           '</div>' +
         '</div>';
         
@@ -266,11 +266,11 @@ function doPost(e) {
     // 1B. OPTIONAL SERVER-SIDE WHATSAPP AUTO-SEND & FREE 1-TAP WHATSAPP REPLY LINK
     var cleanPhone = normalizeWhatsAppPhone_(phone, data.cleanPhone);
     var waText = data.whatsappMessage || (
-      "👋 Hello " + userName + "!\n\n" +
+      "Hello " + userName + "!\n\n" +
       "Here is your verified download link for *" + toolTitle + "* (" + (data.version || "v2.0") + "):\n\n" +
-      "⚡ *Download Link:*\n" + downloadUrl + "\n\n" +
-      "🌐 *Tool Documentation & Web Hub:*\n" + toolUrl + "\n\n" +
-      "Need help or custom civil tools? Feel free to reply directly to this message.\n— *Ludarp Civil Tools*"
+      "*Download Link:*\n" + downloadUrl + "\n\n" +
+      "*Tool Documentation & Web Hub:*\n" + toolUrl + "\n\n" +
+      "Need help or custom civil tools? Feel free to reply directly to this message.\n- *Ludarp Civil Tools*"
     );
     var waLink = cleanPhone ? ("https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(waText)) : "";
     var waSentStatus = cleanPhone ? "Ready (1-Tap WA -> Col K)" : "No Phone Provided";
@@ -310,11 +310,11 @@ function doPost(e) {
       if (adminEmail) {
         var hasValidUserEmail = userEmail && userEmail !== "N/A" && userEmail.indexOf("@") !== -1;
         var mailReplyUrl = hasValidUserEmail
-          ? ("mailto:" + encodeURIComponent(userEmail) + "?subject=" + encodeURIComponent("Re: " + toolTitle + " — Ludarp Civil"))
+          ? ("mailto:" + encodeURIComponent(userEmail) + "?subject=" + encodeURIComponent("Re: " + toolTitle + " - Ludarp Civil"))
           : "";
 
         var adminNoticeHtml = '<div style="font-family: sans-serif; padding: 20px; background: #0f172a; color: #fff; border-radius: 12px;">' +
-          '<h2 style="color: #38bdf8; margin-top: 0;">⚡ New Download Request on Ludarp Civil!</h2>' +
+          '<h2 style="color: #38bdf8; margin-top: 0;">New Download Request on Ludarp Civil</h2>' +
           '<p><strong>Name:</strong> ' + escapeHtml_(userName) + '</p>' +
           '<p><strong>Email:</strong> ' + escapeHtml_(userEmail || "N/A") + '</p>' +
           '<p><strong>Phone / WhatsApp:</strong> ' + escapeHtml_(phone || "N/A") + (cleanPhone ? ' (<code>+' + cleanPhone + '</code>)' : '') + '</p>' +
@@ -324,13 +324,13 @@ function doPost(e) {
           '<p><strong>Auto-Email to User:</strong> ' + escapeHtml_(emailSentStatus) + '</p>' +
           '<p><strong>WhatsApp Status:</strong> ' + escapeHtml_(waSentStatus) + '</p>' +
           '<div style="margin-top: 20px;">' +
-            (waLink ? '<a href="' + waLink + '" target="_blank" style="background: #22c55e; color: #ffffff; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-right: 10px; margin-bottom: 8px;">💬 Send Download Link on WhatsApp (+' + cleanPhone + ')</a>' : '') +
-            (mailReplyUrl ? '<a href="' + mailReplyUrl + '" style="background: #0284c7; color: #ffffff; padding: 12px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 8px;">✉️ Reply via Email</a>' : '') +
+            (waLink ? '<a href="' + waLink + '" target="_blank" style="background: #22c55e; color: #ffffff; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-right: 10px; margin-bottom: 8px;">Send Download Link on WhatsApp (+' + cleanPhone + ')</a>' : '') +
+            (mailReplyUrl ? '<a href="' + mailReplyUrl + '" style="background: #0284c7; color: #ffffff; padding: 12px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 8px;">Reply via Email</a>' : '') +
           '</div>' +
           (waLink ? '<p style="color: #94a3b8; font-size: 12px; margin-top: 8px;">Tap the green WhatsApp button on your phone or WhatsApp Web to send from +91 94977 66902 with the full download message pre-filled.</p>' : '') +
         '</div>';
         
-        GmailApp.sendEmail(adminEmail, "🔔 New Lead: " + userName + " requested " + toolTitle, "New lead: " + userName + " (" + phone + " / " + userEmail + ")" + (waLink ? "\n1-Tap WhatsApp: " + waLink : ""), {
+        GmailApp.sendEmail(adminEmail, "[New Lead] " + userName + " requested " + toolTitle, "New lead: " + userName + " (" + phone + " / " + userEmail + ")" + (waLink ? "\n1-Tap WhatsApp: " + waLink : ""), {
           htmlBody: adminNoticeHtml,
           name: "Ludarp Leads Alert"
         });
@@ -339,7 +339,7 @@ function doPost(e) {
     
     // 3. APPEND ROW IN SPREADSHEET (Col K adds clickable 1-Tap WhatsApp HYPERLINK)
     var waReplyCell = waLink
-      ? '=HYPERLINK("' + waLink.replace(/"/g, "%22") + '", "💬 Send WhatsApp (+' + cleanPhone + ')")'
+      ? '=HYPERLINK("' + waLink.replace(/"/g, "%22") + '", "Send WhatsApp (+' + cleanPhone + ')")'
       : "No Phone";
 
     sheet.appendRow([
