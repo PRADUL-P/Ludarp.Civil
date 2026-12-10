@@ -1500,6 +1500,57 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = 'auto';
   };
 
+  function normalizeWhatsAppPhone(rawPhone) {
+    let clean = String(rawPhone || '').replace(/[^0-9]/g, '');
+    if (clean.length === 11 && clean.startsWith('0')) {
+      clean = clean.slice(1);
+    }
+    if (clean.length === 10 && /^[6-9]/.test(clean)) {
+      clean = '91' + clean;
+    }
+    return clean;
+  }
+
+  function buildToolLinksForLead(tool) {
+    const isOther = tool.category === 'Other';
+    const isPyRevit = tool.category === 'pyRevit';
+    let defaultFileName = isOther ? 'LUDARP.Drawing.Packager.exe' :
+                          isPyRevit ? 'Ludarp_pyRevit_Extension_Full.zip' :
+                          `${tool.id}.lsp`;
+    if (tool.downloadFilename) defaultFileName = tool.downloadFilename;
+
+    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
+    let directDlUrl = tool.downloadUrl;
+    if (tool.downloadGithubOnly) {
+      directDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
+    } else if (!directDlUrl) {
+      directDlUrl = toolHubUrl;
+    }
+    return { defaultFileName, toolHubUrl, directDlUrl };
+  }
+
+  function formatLeadWhatsAppText(name, toolTitle, version, directDlUrl, toolHubUrl) {
+    return `👋 Hello ${name || 'Colleague'}!\n\nHere is your verified download link for *${toolTitle || 'Civil Automation Tool'}* (${version || 'v2.0'}):\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Documentation & Web Hub:*\n${toolHubUrl}\n\nNeed help or custom civil tools? Feel free to reply directly to this message.\n— *Ludarp Civil Tools*`;
+  }
+
+  function buildLeadWhatsAppPayload(name, tool, rawPhone, links) {
+    const cleanPhone = normalizeWhatsAppPhone(rawPhone);
+    const msg = formatLeadWhatsAppText(name, tool.title, tool.version, links.directDlUrl, links.toolHubUrl);
+    const waUrl = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    return { cleanPhone, msg, waUrl };
+  }
+
+  function getStoredLeadWhatsAppUrl(lead) {
+    const cleanPhone = normalizeWhatsAppPhone(lead.cleanPhone || lead.phone);
+    if (!cleanPhone) return '';
+    const toolHubUrl = lead.toolUrl || `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(lead.toolId || '')}`;
+    const directDlUrl = lead.downloadUrl || toolHubUrl;
+    const msg = lead.whatsappMessage || formatLeadWhatsAppText(lead.name, lead.toolTitle || lead.toolId, lead.version, directDlUrl, toolHubUrl);
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+  }
+
   // Submit Details & Instant Automated Download with Verification & Backup Links
   window.handleDownloadAccessSubmit = function(event) {
     if (event) event.preventDefault();
@@ -1528,35 +1579,10 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Determine filename and URLs
-    const isOther = tool.category === 'Other';
-    const isPyRevit = tool.category === 'pyRevit';
-    let defaultFileName = isOther ? 'LUDARP.Drawing.Packager.exe' :
-                          isPyRevit ? 'Ludarp_pyRevit_Extension_Full.zip' :
-                          `${tool.id}.lsp`;
-    if (tool.downloadFilename) defaultFileName = tool.downloadFilename;
-
-    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
-    let directDlUrl = tool.downloadUrl;
-    if (tool.downloadGithubOnly) {
-      directDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
-    } else if (!directDlUrl) {
-      directDlUrl = toolHubUrl;
-    }
-
+    const links = buildToolLinksForLead(tool);
+    const { defaultFileName, toolHubUrl, directDlUrl } = links;
     const now = new Date().toISOString();
-
-    // Normalize WhatsApp phone number (auto-prefix 91 for 10-digit Indian mobile numbers)
-    let cleanPhone = phone.replace(/[^0-9]/g, '');
-    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
-      cleanPhone = '91' + cleanPhone;
-    }
-
-    const msg = `👋 Hello ${name}!\n\nHere is your verified download link for *${tool.title}* (${tool.version || 'v2.0'}):\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Documentation & Web Hub:*\n${toolHubUrl}\n\nNeed help or custom civil tools? Feel free to reply directly to this message.\n— *Ludarp Civil Tools*`;
-
-    const waUrl = cleanPhone 
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    const { cleanPhone, msg, waUrl } = buildLeadWhatsAppPayload(name, tool, phone, links);
 
     const leadRecord = {
       name,
@@ -1634,15 +1660,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const org = orgInput && orgInput.value.trim() ? orgInput.value.trim() : '';
 
     const contact = [phone, email].filter(Boolean).join(' / ') || 'WhatsApp';
+    const links = buildToolLinksForLead(tool);
+    const { cleanPhone, msg: replyMsg } = buildLeadWhatsAppPayload(name, tool, phone, links);
 
     // Save lead record
     saveLead({
       name,
       email: email || 'N/A',
       phone: phone || 'N/A',
+      cleanPhone: cleanPhone || '',
+      whatsappMessage: replyMsg,
       org: org || 'N/A',
       toolId: tool.id,
       toolTitle: tool.title,
+      version: tool.version || 'v2.0',
+      command: tool.command || 'N/A',
+      downloadUrl: links.directDlUrl,
+      toolUrl: links.toolHubUrl,
       timestamp: new Date().toISOString(),
       method: 'WhatsApp Request'
     });
@@ -1651,7 +1685,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     logTelemetryEvent('share', tool.id, { channel: 'whatsapp_request', name });
 
-    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
+    const toolHubUrl = links.toolHubUrl;
     const msg = `Hello Pradul, I would like to request the download file / link for *${tool.title}* (${tool.version || 'v2.0'}).\n\n*My Details:*\n• Name: ${name}\n• Contact (WhatsApp/Email): ${contact}\n• Company/Role: ${org || 'Civil Engineering'}\n\n🌐 Tool Reference:\n${toolHubUrl}`;
 
     window.open(`https://wa.me/919497766902?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
@@ -1673,13 +1707,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const phone = phoneInput && phoneInput.value.trim() ? phoneInput.value.trim() : '';
     const org = orgInput && orgInput.value.trim() ? orgInput.value.trim() : '';
 
+    const links = buildToolLinksForLead(tool);
+    const { cleanPhone, msg: replyMsg } = buildLeadWhatsAppPayload(name, tool, phone, links);
+
     saveLead({
       name,
       email: email || 'N/A',
       phone: phone || 'N/A',
+      cleanPhone: cleanPhone || '',
+      whatsappMessage: replyMsg,
       org: org || 'N/A',
       toolId: tool.id,
       toolTitle: tool.title,
+      version: tool.version || 'v2.0',
+      command: tool.command || 'N/A',
+      downloadUrl: links.directDlUrl,
+      toolUrl: links.toolHubUrl,
       timestamp: new Date().toISOString(),
       method: 'Email Request'
     });
@@ -1688,7 +1731,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     logTelemetryEvent('share', tool.id, { channel: 'email_request', name });
 
-    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
+    const toolHubUrl = links.toolHubUrl;
     const subject = `Download Access Request for ${tool.title} - ${name}`;
     const body = `Hello Pradul,\n\nI would like to request the download file / link for ${tool.title} (${tool.version || 'Latest'}).\n\nMy Details:\n• Name: ${name}\n• Email: ${email}\n• Phone / WhatsApp: ${phone}\n• Company / Role: ${org}\n\nTool Page:\n${toolHubUrl}\n\nThank you!`;
 
@@ -1933,21 +1976,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const leadsBody = document.getElementById('analyticsLeadsTableBody');
     if (leadsBody) {
       if (leads.length === 0) {
-        leadsBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500 font-mono">No download leads registered yet. User submissions will appear here live.</td></tr>`;
+        leadsBody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500 font-mono">No download leads registered yet. User submissions will appear here live.</td></tr>`;
       } else {
-        leadsBody.innerHTML = leads.map(lead => `
-          <tr class="hover:bg-slate-800/40 transition-colors">
-            <td class="p-2.5 text-slate-400 whitespace-nowrap">${new Date(lead.timestamp).toLocaleDateString()} ${new Date(lead.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
-            <td class="p-2.5 font-bold text-white">${escapeHtml(lead.name)}</td>
-            <td class="p-2.5 text-emerald-400">${escapeHtml(lead.phone !== 'N/A' ? lead.phone : lead.email)}</td>
-            <td class="p-2.5 text-slate-200 truncate max-w-[150px]">${escapeHtml(lead.toolTitle || lead.toolId)}</td>
-            <td class="p-2.5 text-right"><span class="px-2 py-0.5 rounded text-[10px] font-mono ${
-              lead.method.includes('WhatsApp') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
-              lead.method.includes('Email') ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' :
-              'bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/30'
-            }">${escapeHtml(lead.method)}</span></td>
-          </tr>
-        `).join('');
+        leadsBody.innerHTML = leads.map(lead => {
+          const waReplyUrl = getStoredLeadWhatsAppUrl(lead);
+          const hasEmail = lead.email && lead.email !== 'N/A' && String(lead.email).includes('@');
+          const actionHtml = waReplyUrl
+            ? `<a href="${escapeHtml(waReplyUrl)}" target="_blank" rel="noopener noreferrer" title="Open WhatsApp with pre-filled download link" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition-all"><i class="fa-brands fa-whatsapp"></i> Send WA</a>`
+            : (hasEmail
+              ? `<a href="mailto:${escapeHtml(encodeURIComponent(lead.email))}?subject=${escapeHtml(encodeURIComponent('Download Link: ' + (lead.toolTitle || 'Ludarp Civil')))}" class="px-2 py-1 rounded bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-[10px] font-semibold transition-all"><i class="fa-regular fa-envelope"></i> Email</a>`
+              : `<span class="text-slate-500 text-[10px]">—</span>`);
+
+          return `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="p-2.5 text-slate-400 whitespace-nowrap">${new Date(lead.timestamp).toLocaleDateString()} ${new Date(lead.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+              <td class="p-2.5 font-bold text-white">${escapeHtml(lead.name)}</td>
+              <td class="p-2.5 text-emerald-400">${escapeHtml(lead.phone !== 'N/A' ? lead.phone : lead.email)}</td>
+              <td class="p-2.5 text-slate-200 truncate max-w-[150px]">${escapeHtml(lead.toolTitle || lead.toolId)}</td>
+              <td class="p-2.5 text-right"><span class="px-2 py-0.5 rounded text-[10px] font-mono ${
+                lead.method.includes('WhatsApp') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
+                lead.method.includes('Email') ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' :
+                'bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/30'
+              }">${escapeHtml(lead.method)}</span></td>
+              <td class="p-2.5 text-right whitespace-nowrap">${actionHtml}</td>
+            </tr>
+          `;
+        }).join('');
       }
     }
   }
