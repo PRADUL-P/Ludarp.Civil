@@ -1511,6 +1511,15 @@ document.addEventListener('DOMContentLoaded', () => {
     return clean;
   }
 
+  function getPublicHubBase() {
+    const origin = window.location && window.location.origin ? window.location.origin : '';
+    if (!origin || origin === 'null' || origin.includes('localhost') || origin.includes('127.0.0.1') || origin.startsWith('file:')) {
+      return 'https://pradul-p.github.io/Ludarp.Civil/';
+    }
+    const basePath = window.location.pathname.replace(/[^/]*$/, '');
+    return `${origin}${basePath}`;
+  }
+
   function buildToolLinksForLead(tool) {
     const isOther = tool.category === 'Other';
     const isPyRevit = tool.category === 'pyRevit';
@@ -1519,12 +1528,19 @@ document.addEventListener('DOMContentLoaded', () => {
                           `${tool.id}.lsp`;
     if (tool.downloadFilename) defaultFileName = tool.downloadFilename;
 
-    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
-    let directDlUrl = tool.downloadUrl;
+    const publicBase = getPublicHubBase();
+    const toolHubUrl = `${publicBase}?tool=${encodeURIComponent(tool.id)}`;
+    let rawDlUrl = tool.downloadUrl;
     if (tool.downloadGithubOnly) {
-      directDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
-    } else if (!directDlUrl) {
-      directDlUrl = toolHubUrl;
+      rawDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
+    }
+    let directDlUrl = toolHubUrl;
+    if (rawDlUrl) {
+      try {
+        directDlUrl = new URL(rawDlUrl, publicBase).href;
+      } catch (err) {
+        directDlUrl = rawDlUrl;
+      }
     }
     return { defaultFileName, toolHubUrl, directDlUrl };
   }
@@ -1551,7 +1567,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
   }
 
-  // Submit Details & Instant Automated Download with Verification & Backup Links
+  // Submit Details for Instant Automated Email & Admin-Confirmed WhatsApp Delivery (No browser auto-download)
   window.handleDownloadAccessSubmit = function(event) {
     if (event) event.preventDefault();
     const tool = state.verifyingTool;
@@ -1573,20 +1589,28 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!email && !phone) {
-      showToast('Please provide an Email or Phone (WhatsApp) to unlock download.', 'fa-circle-exclamation');
+    const links = buildToolLinksForLead(tool);
+    const { defaultFileName, toolHubUrl, directDlUrl } = links;
+    const now = new Date().toISOString();
+    const { cleanPhone, msg } = buildLeadWhatsAppPayload(name, tool, phone, links);
+    const hasEmail = Boolean(email && email.includes('@'));
+    const hasPhone = Boolean(cleanPhone);
+
+    if (!hasEmail && !hasPhone) {
+      showToast('Please enter a valid Email ID (instant link) or WhatsApp number.', 'fa-circle-exclamation');
       if (emailInput) emailInput.focus();
       return;
     }
 
-    const links = buildToolLinksForLead(tool);
-    const { defaultFileName, toolHubUrl, directDlUrl } = links;
-    const now = new Date().toISOString();
-    const { cleanPhone, msg, waUrl } = buildLeadWhatsAppPayload(name, tool, phone, links);
+    const deliveryMethod = hasEmail && hasPhone
+      ? 'Instant Auto-Email + WhatsApp (Pending Admin)'
+      : hasEmail
+        ? 'Instant Auto-Email'
+        : 'WhatsApp (Pending Admin Confirmation)';
 
     const leadRecord = {
       name,
-      email: email || 'N/A',
+      email: hasEmail ? email : 'N/A',
       phone: phone || 'N/A',
       cleanPhone: cleanPhone || '',
       whatsappMessage: msg,
@@ -1598,49 +1622,56 @@ document.addEventListener('DOMContentLoaded', () => {
       downloadUrl: directDlUrl,
       toolUrl: toolHubUrl,
       timestamp: now,
-      method: phone ? 'WhatsApp & Direct Download' : 'Email & Direct Download'
+      method: deliveryMethod
     };
 
     saveLead(leadRecord);
     saveUser({ name, email, phone, org });
-    logTelemetryEvent('download', tool.id, { title: tool.title, leadName: name, contact: email || phone });
+    logTelemetryEvent('download', tool.id, { title: tool.title, leadName: name, contact: hasEmail ? email : phone });
 
-    // 1. TRIGGER IMMEDIATE REAL FILE DOWNLOAD (Forces .lsp or file save directly to disk)
-    triggerRealFileDownload(tool, defaultFileName);
-
-    // 2. AUTOMATICALLY LAUNCH WHATSAPP MESSAGE TO USER'S NUMBER IF PROVIDED
-    if (cleanPhone) {
-      try {
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-      } catch (waErr) {}
-    }
-
-    // 3. Update Success View in Modal
+    // Update Confirmation View in Modal (No browser auto-download or automatic WhatsApp popup)
     const form = document.getElementById('downloadAccessForm');
     const successView = document.getElementById('verifySuccessView');
+    const successTitle = document.getElementById('verifySuccessTitle');
     const successFileName = document.getElementById('verifySuccessFileName');
-    const successWaBtn = document.getElementById('successWhatsAppBtn');
-    const successWaText = document.getElementById('successWhatsAppText');
+    const successEmailNote = document.getElementById('verifySuccessEmailNote');
+    const successWaNote = document.getElementById('verifySuccessWaNote');
 
-    if (successFileName) successFileName.textContent = `File: ${defaultFileName}`;
-    if (successWaBtn) {
-      successWaBtn.href = waUrl;
+    if (successTitle) {
+      successTitle.textContent = hasEmail
+        ? 'Download Link Sent to Your Email!'
+        : 'WhatsApp Request Pending Admin Confirmation';
     }
-    if (successWaText) {
-      successWaText.textContent = cleanPhone ? `Send / Open in WhatsApp (+${cleanPhone})` : 'Open Download Link in WhatsApp';
+    if (successFileName) {
+      successFileName.textContent = `${tool.title} (${defaultFileName})`;
+    }
+    if (successEmailNote) {
+      if (hasEmail) {
+        successEmailNote.className = 'p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-slate-200 leading-relaxed';
+        successEmailNote.innerHTML = `<strong class="text-emerald-300"><i class="fa-solid fa-bolt"></i> Instant Email Sent:</strong> We have emailed the verified download link to <strong class="text-white">${escapeHtml(email)}</strong> right away. Please check your Inbox &amp; Spam folder.`;
+      } else {
+        successEmailNote.className = 'p-3 rounded-xl bg-slate-800 border border-slate-700 text-[11px] text-slate-300 leading-relaxed';
+        successEmailNote.innerHTML = `<strong>No Email Provided:</strong> Want the download link immediately? Go back and submit your Email ID for <strong class="text-emerald-300">instant automated email delivery</strong>.`;
+      }
+    }
+    if (successWaNote) {
+      if (hasPhone) {
+        successWaNote.classList.remove('hidden');
+        successWaNote.innerHTML = `<strong class="text-amber-300"><i class="fa-regular fa-clock"></i> WhatsApp (+${escapeHtml(cleanPhone)}):</strong> WhatsApp messages take some time because they require <strong>admin confirmation</strong> before sending from +91 94977 66902. Check your email for instant access.`;
+      } else {
+        successWaNote.classList.add('hidden');
+      }
     }
 
     if (form) form.classList.add('hidden');
     if (successView) successView.classList.remove('hidden');
 
-    if (cleanPhone && email && email.includes('@')) {
-      showToast(`Downloading ${defaultFileName}! Launching WhatsApp (+${cleanPhone}) & sending email.`, 'fa-brands fa-whatsapp');
-    } else if (cleanPhone) {
-      showToast(`Downloading ${defaultFileName}! Launching WhatsApp for +${cleanPhone}...`, 'fa-brands fa-whatsapp');
-    } else if (email && email.includes('@')) {
-      showToast(`Downloading ${defaultFileName}! Verified link dispatched to your email.`, 'fa-circle-check');
+    if (hasEmail && hasPhone) {
+      showToast('Download link sent instantly to your email! WhatsApp takes time for admin confirmation.', 'fa-envelope');
+    } else if (hasEmail) {
+      showToast(`Verified download link sent instantly to ${email}!`, 'fa-envelope');
     } else {
-      showToast(`Downloading ${defaultFileName}! Backup link prepared.`, 'fa-circle-check');
+      showToast('Request logged! WhatsApp message takes time for admin confirmation.', 'fa-brands fa-whatsapp');
     }
   };
 

@@ -170,15 +170,18 @@ function doPost(e) {
       colKHeader.setFontSize(10);
     }
     
+    var PUBLIC_HUB_BASE = "https://pradul-p.github.io/Ludarp.Civil/";
     var userEmail = (data.email || "").trim();
     var userName = (data.name || "Colleague").trim();
     var toolTitle = data.toolTitle || data.toolId || "Civil Engineering Automation Tool";
-    var downloadUrl = data.downloadUrl || "https://github.com/PRADUL-P";
-    var toolUrl = data.toolUrl || "https://pradul-p.github.io/Ludarp.Civil/";
+    var rawDlUrl = String(data.downloadUrl || "").trim();
+    var downloadUrl = !rawDlUrl ? "https://github.com/PRADUL-P" : (/^https?:\/\//i.test(rawDlUrl) ? rawDlUrl : PUBLIC_HUB_BASE + rawDlUrl.replace(/^\/+/, ""));
+    var rawToolUrl = String(data.toolUrl || "").trim();
+    var toolUrl = !rawToolUrl ? PUBLIC_HUB_BASE : (/^https?:\/\//i.test(rawToolUrl) ? rawToolUrl : PUBLIC_HUB_BASE + rawToolUrl.replace(/^\/+/, ""));
     var command = data.command || "See documentation";
     var phone = (data.phone || "").trim();
     var org = (data.org || "Independent").trim();
-    var method = data.method || "Automated Link";
+    var method = data.method || "Instant Auto-Email";
     
     var emailSentStatus = "No Email Provided";
     
@@ -186,6 +189,9 @@ function doPost(e) {
     if (userEmail && userEmail !== "N/A" && userEmail.indexOf("@") !== -1) {
       try {
         var subject = "⚡ Download Link: " + toolTitle + " — Ludarp Civil";
+        var safeName = escapeHtml_(userName);
+        var safeTitle = escapeHtml_(toolTitle);
+        var safeCmd = escapeHtml_(command);
         
         var htmlBody = '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0f172a; color: #f8fafc; border-radius: 16px; overflow: hidden; border: 1px solid #334155;">' +
           '<div style="background: linear-gradient(135deg, #0284c7, #0f172a); padding: 32px 24px; text-align: center; border-bottom: 1px solid #1e293b;">' +
@@ -193,20 +199,20 @@ function doPost(e) {
             '<p style="margin: 6px 0 0 0; color: #38bdf8; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">AEC &amp; Civil Automation Hub</p>' +
           '</div>' +
           '<div style="padding: 28px 24px;">' +
-            '<p style="font-size: 16px; color: #e2e8f0; margin-top: 0;">Hello <strong>' + userName + '</strong>,</p>' +
+            '<p style="font-size: 16px; color: #e2e8f0; margin-top: 0;">Hello <strong>' + safeName + '</strong>,</p>' +
             '<p style="font-size: 14px; color: #94a3b8; line-height: 1.6;">' +
-              'Thank you for requesting access to <strong>' + toolTitle + '</strong> from Ludarp Civil. Here is your verified direct download link and instructions:' +
+              'Thank you for requesting access to <strong>' + safeTitle + '</strong> from Ludarp Civil. Here is your verified direct download link and instructions:' +
             '</p>' +
             '<div style="background-color: #1e293b; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 22px; text-align: center; margin: 24px 0;">' +
               '<div style="font-size: 11px; color: #38bdf8; font-weight: bold; text-transform: uppercase; margin-bottom: 6px;">Verified File Access</div>' +
-              '<div style="font-size: 17px; font-weight: bold; color: #ffffff; margin-bottom: 18px;">' + toolTitle + '</div>' +
-              '<a href="' + downloadUrl + '" target="_blank" style="display: inline-block; background-color: #38bdf8; color: #0f172a; text-decoration: none; padding: 13px 30px; border-radius: 10px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);">' +
+              '<div style="font-size: 17px; font-weight: bold; color: #ffffff; margin-bottom: 18px;">' + safeTitle + '</div>' +
+              '<a href="' + escapeHtml_(downloadUrl) + '" target="_blank" style="display: inline-block; background-color: #38bdf8; color: #0f172a; text-decoration: none; padding: 13px 30px; border-radius: 10px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);">' +
                 '📥 Download File Now' +
               '</a>' +
             '</div>' +
             '<div style="background-color: #1e293b; border-radius: 10px; padding: 16px; margin-bottom: 24px;">' +
-              '<p style="margin: 0 0 8px 0; font-size: 13px; color: #cbd5e1;"><strong>Command Trigger:</strong> <code style="background-color: #0f172a; color: #38bdf8; padding: 3px 8px; border-radius: 6px; font-family: monospace;">' + command + '</code></p>' +
-              '<p style="margin: 0; font-size: 13px; color: #cbd5e1;"><strong>Tool Documentation &amp; Videos:</strong> <a href="' + toolUrl + '" target="_blank" style="color: #38bdf8; text-decoration: underline;">Open Tool Page on Hub</a></p>' +
+              '<p style="margin: 0 0 8px 0; font-size: 13px; color: #cbd5e1;"><strong>Command Trigger:</strong> <code style="background-color: #0f172a; color: #38bdf8; padding: 3px 8px; border-radius: 6px; font-family: monospace;">' + safeCmd + '</code></p>' +
+              '<p style="margin: 0; font-size: 13px; color: #cbd5e1;"><strong>Tool Documentation &amp; Videos:</strong> <a href="' + escapeHtml_(toolUrl) + '" target="_blank" style="color: #38bdf8; text-decoration: underline;">Open Tool Page on Hub</a></p>' +
             '</div>' +
             '<p style="font-size: 13px; color: #94a3b8; line-height: 1.6;">' +
               'If you need assistance or custom AEC automation routines for AutoCAD or Revit, feel free to reply directly to this email.' +
