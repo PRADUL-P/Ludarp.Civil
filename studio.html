@@ -4,15 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CAD & BIM Quiz, Shortcuts & Cheat Sheet — Ludarp Civil</title>
-  <script>
-    if (window.location.hash === '#admin' || window.location.search.includes('admin') || window.location.pathname.endsWith('/admin')) {
-      window.location.href = 'admin.html';
-    }
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/studio-style.css?v=3.3">
   <style>
     :root {
       --bg-primary: #060911;
@@ -450,7 +445,6 @@
       <button class="pub-nav-btn" data-tab="search">🔍 Shortcut Hub</button>
       <button class="pub-nav-btn" data-tab="cheatsheet">📄 Cheat Sheet</button>
       <button class="pub-nav-btn" id="header-auth-btn" onclick="openAuthModal()" style="border: 1px solid var(--accent-green); color: var(--accent-green);">👤 Sign In</button>
-      <a href="admin.html" class="pub-nav-btn" style="border: 1px solid var(--accent); color: var(--accent);">⚙️ Admin</a>
     </nav>
   </header>
 
@@ -730,9 +724,8 @@
     </div>
   </div>
 
-  <script src="ludarp-data.js?v=3.0"></script>
-  <script src="revit-shortcuts-data.js?v=3.0"></script>
-  <script src="calendar_data.js?v=3.0"></script>
+  <script src="assets/js/ludarp-data.js?v=3.3"></script>
+  <script src="assets/js/revit-shortcuts-data.js?v=3.3"></script>
   <script>
     let storedDb = [];
     try {
@@ -745,7 +738,6 @@
       arr.forEach(item => { if (item && item.id) mergedMap.set(item.id, item); });
     };
     if (window.ludarpDatabase && Array.isArray(window.ludarpDatabase.shortcuts)) addItems(window.ludarpDatabase.shortcuts);
-    if (typeof CALENDAR_DATA_FROM_FILE !== 'undefined') addItems(CALENDAR_DATA_FROM_FILE);
     if (typeof revitShortcutsData !== 'undefined') addItems(revitShortcutsData);
     if (Array.isArray(storedDb) && storedDb.length > 0) addItems(storedDb);
 

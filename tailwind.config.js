@@ -3,8 +3,7 @@ module.exports = {
   darkMode: 'class',
   content: [
     "./index.html",
-    "./hub-app.js",
-    "./app.js"
+    "./assets/js/hub-app.js"
   ],
   theme: {
     extend: {

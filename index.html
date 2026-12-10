@@ -90,10 +90,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <!-- Compiled Local Tailwind CSS (No external CDN dependency) -->
-  <link rel="stylesheet" href="hub-tailwind.css?v=3.1" />
+  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=3.3" />
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="hub-style.css" />
+  <link rel="stylesheet" href="assets/css/hub-style.css?v=3.3" />
 </head>
 
 <body class="blueprint-grid-bg transition-colors duration-300">
@@ -119,7 +119,7 @@
       <!-- Navigation & Action Buttons -->
       <div class="flex items-center gap-3">
         <!-- Quiz & Cheat Sheet Link -->
-        <a href="studio.html?v=3.2" 
+        <a href="studio.html?v=3.3" 
            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 border border-pink-500/30 transition-all hover:scale-105 shadow-sm"
            title="Open AutoCAD & Revit Quiz, Shortcuts & Cheat Sheet">
           <i class="fa-solid fa-graduation-cap"></i>
@@ -374,11 +374,11 @@
             <p class="text-xs text-slate-400">Practice 201 AutoCAD &amp; Revit shortcuts with level quizzes, searchable cards, and printable cheat sheets.</p>
           </div>
         </div>
-        <a href="studio.html?v=3.2" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-all flex-shrink-0">
+        <a href="studio.html?v=3.3" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-all flex-shrink-0">
           <i class="fa-solid fa-up-right-from-square"></i> Open Fullscreen
         </a>
       </div>
-      <iframe id="studioFrame" src="studio.html?v=3.2" class="w-full h-[85vh] rounded-2xl border border-slate-800 shadow-2xl bg-slate-950" loading="lazy"></iframe>
+      <iframe id="studioFrame" src="studio.html?v=3.3" class="w-full h-[85vh] rounded-2xl border border-slate-800 shadow-2xl bg-slate-950" loading="lazy"></iframe>
     </div>
 
     <!-- Empty State Container -->
@@ -1112,7 +1112,7 @@
             <div class="mt-2 p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5 text-slate-300 leading-relaxed">
               <p>1. Open <a href="https://sheets.new" target="_blank" class="text-brand-cyan underline">sheets.new</a> to create a new spreadsheet named <strong>Ludarp Civil Leads</strong>.</p>
               <p>2. In your spreadsheet, click <strong>Extensions &gt; Apps Script</strong>.</p>
-              <p>3. Replace the code in <code>Code.gs</code> with the <code>google-apps-script.js</code> snippet included in this repo.</p>
+              <p>3. Replace the code in <code>Code.gs</code> with the <code>scripts/google-apps-script.js</code> snippet included in this repo.</p>
               <p>4. Click <strong>Deploy &gt; New deployment &gt; Select type: Web app</strong>.</p>
               <p>5. Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, then click <strong>Deploy</strong>.</p>
               <p>6. Copy the generated <strong>Web app URL</strong> (ending in <code>/exec</code>) and paste it into the field above!</p>
@@ -1190,9 +1190,9 @@
   </div>
 
   <!-- Scripts (Versioned for cache-busting) -->
-  <script src="ludarp-data.js?v=3.2"></script>
-  <script src="revit-shortcuts-data.js?v=3.2"></script>
-  <script src="tools-data.js?v=3.2"></script>
-  <script src="hub-app.js?v=3.2"></script>
+  <script src="assets/js/ludarp-data.js?v=3.3"></script>
+  <script src="assets/js/revit-shortcuts-data.js?v=3.3"></script>
+  <script src="assets/js/tools-data.js?v=3.3"></script>
+  <script src="assets/js/hub-app.js?v=3.3"></script>
 </body>
 </html>
