@@ -175,7 +175,14 @@ function doPost(e) {
     var userName = (data.name || "Colleague").trim();
     var toolTitle = data.toolTitle || data.toolId || "Civil Engineering Automation Tool";
     var rawDlUrl = String(data.downloadUrl || "").trim();
-    var downloadUrl = !rawDlUrl ? "https://github.com/PRADUL-P" : (/^https?:\/\//i.test(rawDlUrl) ? rawDlUrl : PUBLIC_HUB_BASE + rawDlUrl.replace(/^\/+/, ""));
+    var downloadUrl;
+    if (data.toolId && (!rawDlUrl || /\.(lsp)(\?|$)/i.test(rawDlUrl))) {
+      downloadUrl = PUBLIC_HUB_BASE + "download.html?tool=" + encodeURIComponent(String(data.toolId).trim());
+    } else if (!rawDlUrl) {
+      downloadUrl = "https://github.com/PRADUL-P";
+    } else {
+      downloadUrl = /^https?:\/\//i.test(rawDlUrl) ? rawDlUrl : PUBLIC_HUB_BASE + rawDlUrl.replace(/^\/+/, "");
+    }
     var rawToolUrl = String(data.toolUrl || "").trim();
     var toolUrl = !rawToolUrl ? PUBLIC_HUB_BASE : (/^https?:\/\//i.test(rawToolUrl) ? rawToolUrl : PUBLIC_HUB_BASE + rawToolUrl.replace(/^\/+/, ""));
     var command = data.command || "See documentation";

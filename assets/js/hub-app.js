@@ -1530,18 +1530,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const publicBase = getPublicHubBase();
     const toolHubUrl = `${publicBase}?tool=${encodeURIComponent(tool.id)}`;
-    let rawDlUrl = tool.downloadUrl;
-    if (tool.downloadGithubOnly) {
-      rawDlUrl = 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe';
-    }
-    let directDlUrl = toolHubUrl;
-    if (rawDlUrl) {
-      try {
-        directDlUrl = new URL(rawDlUrl, publicBase).href;
-      } catch (err) {
-        directDlUrl = rawDlUrl;
-      }
-    }
+    // Always route email/WhatsApp download links through download.html?tool=... so .lsp scripts save as files instead of opening raw text
+    const directDlUrl = `${publicBase}download.html?tool=${encodeURIComponent(tool.id)}`;
     return { defaultFileName, toolHubUrl, directDlUrl };
   }
 
@@ -1561,9 +1551,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function getStoredLeadWhatsAppUrl(lead) {
     const cleanPhone = normalizeWhatsAppPhone(lead.cleanPhone || lead.phone);
     if (!cleanPhone) return '';
-    const toolHubUrl = lead.toolUrl || `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(lead.toolId || '')}`;
-    const directDlUrl = lead.downloadUrl || toolHubUrl;
-    const msg = lead.whatsappMessage || formatLeadWhatsAppText(lead.name, lead.toolTitle || lead.toolId, lead.version, directDlUrl, toolHubUrl);
+    const publicBase = getPublicHubBase();
+    const toolHubUrl = lead.toolUrl || `${publicBase}?tool=${encodeURIComponent(lead.toolId || '')}`;
+    const rawDl = lead.downloadUrl || '';
+    const directDlUrl = (lead.toolId && (!rawDl || /\.(lsp)(\?|$)/i.test(rawDl)))
+      ? `${publicBase}download.html?tool=${encodeURIComponent(lead.toolId)}`
+      : (rawDl || toolHubUrl);
+    const msg = (!rawDl || /\.(lsp)(\?|$)/i.test(rawDl))
+      ? formatLeadWhatsAppText(lead.name, lead.toolTitle || lead.toolId, lead.version, directDlUrl, toolHubUrl)
+      : (lead.whatsappMessage || formatLeadWhatsAppText(lead.name, lead.toolTitle || lead.toolId, lead.version, directDlUrl, toolHubUrl));
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
   }
 
@@ -1781,8 +1777,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tool = list.find(t => t.id === toolId);
     if (!tool) return;
     logTelemetryEvent('share', tool.id, { channel: 'whatsapp', title: tool.title });
-    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
-    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
+    const { toolHubUrl, directDlUrl } = buildToolLinksForLead(tool);
     const msg = `🚀 *Download ${tool.title}* (${tool.version || 'Latest'}) — Ludarp Civil\n${tool.summary}\n\n⚡ *Download Link:*\n${directDlUrl}\n\n🌐 *Tool Specs & Web Hub:*\n${toolHubUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     showToast('Opening WhatsApp to share...', 'fa-brands fa-whatsapp');
@@ -1793,8 +1788,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tool = list.find(t => t.id === toolId);
     if (!tool) return;
     logTelemetryEvent('share', tool.id, { channel: 'email', title: tool.title });
-    const toolHubUrl = `${window.location.origin}${window.location.pathname}?tool=${encodeURIComponent(tool.id)}`;
-    const directDlUrl = tool.downloadUrl || (tool.downloadGithubOnly ? 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe' : toolHubUrl);
+    const { toolHubUrl, directDlUrl } = buildToolLinksForLead(tool);
     const subject = `Download ${tool.title} - Ludarp Civil`;
     const body = `Hi,\n\nHere is the verified download link for ${tool.title} (${tool.version || 'Latest'}) from Ludarp Civil:\n\n${tool.summary}\n\nDownload Link:\n${directDlUrl}\n\nTool Details & Documentation:\n${toolHubUrl}\n\nBest regards,\nLudarp Civil`;
     window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

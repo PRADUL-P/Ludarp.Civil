@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct File Download | Ludarp Civil</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="profile.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=3.8" />
+  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=3.8" />
+  <link rel="stylesheet" href="assets/css/hub-style.css?v=3.8" />
+</head>
+<body class="blueprint-grid-bg text-slate-100 p-4 flex items-center justify-center" style="min-height: 100vh;">
+
+  <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6 sm:p-7 space-y-4">
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl overflow-hidden border border-brand-cyan/40 p-0.5 flex-shrink-0">
+          <img src="profile.jpg" alt="Ludarp Civil" class="w-full h-full object-cover rounded-lg" />
+        </div>
+        <div>
+          <div class="text-sm font-bold text-white flex items-center gap-1.5">
+            <span>Ludarp Civil</span>
+            <i class="fa-solid fa-circle-check text-brand-cyan text-xs"></i>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400">Verified Direct File Downloader</div>
+        </div>
+      </div>
+      <span id="dlCategoryBadge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-sky-300 border border-slate-700">
+        File
+      </span>
+    </div>
+
+    <!-- Tool Title & Status -->
+    <div class="space-y-2">
+      <h1 id="dlToolTitle" class="text-lg font-bold text-white leading-snug">Preparing your download...</h1>
+      <div class="flex items-center gap-2 text-xs font-mono text-slate-300">
+        <i class="fa-solid fa-file-code text-brand-cyan"></i>
+        <span id="dlFileName">Loading file details...</span>
+      </div>
+    </div>
+
+    <!-- Download Status Box -->
+    <div id="dlStatusBox" class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-slate-200 flex items-start gap-2.5">
+      <i id="dlStatusIcon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5 flex-shrink-0 text-sm"></i>
+      <div id="dlStatusText" class="leading-relaxed text-[11px]">
+        Starting direct file save to your device...
+      </div>
+    </div>
+
+    <!-- Primary Force Download Button -->
+    <button id="dlTriggerBtn" type="button" onclick="triggerForcedDownloadNow()"
+            class="w-full py-3 px-4 rounded-xl bg-brand-cyan hover:bg-sky-400 text-brand-dark font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95">
+      <i class="fa-solid fa-download text-sm"></i>
+      <span id="dlTriggerBtnLabel">Download File Now</span>
+    </button>
+
+    <!-- Command & Quick Install Guide -->
+    <div id="dlGuideCard" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+      <div id="dlCommandRow" class="hidden text-slate-300 font-mono text-[11px]">
+        <span class="text-slate-400">Command:</span>
+        <span id="dlCommandVal" class="text-brand-cyan font-bold"></span>
+      </div>
+      <div class="text-slate-300 font-semibold text-[11px]">Quick Setup Steps:</div>
+      <ul id="dlStepsList" class="text-slate-400 text-[11px] space-y-1"></ul>
+    </div>
+
+    <!-- Footer Navigation -->
+    <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono">
+      <a id="dlToolHubLink" href="index.html" class="text-sky-300 hover:underline flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+        <span>Open Tool Docs &amp; Videos</span>
+      </a>
+      <a href="index.html" class="text-slate-400 hover:text-slate-200">
+        &larr; All Tools
+      </a>
+    </div>
+  </div>
+
+  <script src="assets/js/tools-data.js?v=3.8"></script>
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const toolId = (params.get('tool') || '').trim();
+      const allTools = typeof toolsData !== 'undefined' && Array.isArray(toolsData) ? toolsData : [];
+      const tool = allTools.find(t => t.id === toolId && !t.isUpcoming);
+
+      const titleEl = document.getElementById('dlToolTitle');
+      const catEl = document.getElementById('dlCategoryBadge');
+      const fileEl = document.getElementById('dlFileName');
+      const statusBox = document.getElementById('dlStatusBox');
+      const statusIcon = document.getElementById('dlStatusIcon');
+      const statusText = document.getElementById('dlStatusText');
+      const btnEl = document.getElementById('dlTriggerBtn');
+      const btnLabel = document.getElementById('dlTriggerBtnLabel');
+      const guideCard = document.getElementById('dlGuideCard');
+      const cmdRow = document.getElementById('dlCommandRow');
+      const cmdVal = document.getElementById('dlCommandVal');
+      const stepsList = document.getElementById('dlStepsList');
+      const hubLink = document.getElementById('dlToolHubLink');
+
+      if (!tool) {
+        if (titleEl) titleEl.textContent = 'Tool Not Found';
+        if (catEl) catEl.textContent = 'Unavailable';
+        if (fileEl) fileEl.textContent = 'No matching published tool ID found.';
+        if (statusBox) statusBox.className = 'p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start gap-2.5';
+        if (statusIcon) statusIcon.className = 'fa-solid fa-circle-exclamation text-amber-400 mt-0.5 flex-shrink-0 text-sm';
+        if (statusText) statusText.textContent = 'Please browse all published tools on Ludarp Civil Hub.';
+        if (btnEl) btnEl.classList.add('hidden');
+        if (guideCard) guideCard.classList.add('hidden');
+        return;
+      }
+
+      const isOther = tool.category === 'Other';
+      const isPyRevit = tool.category === 'pyRevit';
+      const fileName = tool.downloadFilename || (
+        isOther ? 'LUDARP.Drawing.Packager.exe' :
+        isPyRevit ? 'Ludarp_pyRevit_Extension_Full.zip' :
+        `${tool.id}.lsp`
+      );
+
+      document.title = `Download ${fileName} | Ludarp Civil`;
+      if (titleEl) titleEl.textContent = tool.title;
+      if (catEl) catEl.textContent = `${tool.categoryLabel || tool.category} • ${tool.version || 'Latest'}`;
+      if (fileEl) fileEl.textContent = `File: ${fileName}`;
+      if (btnLabel) btnLabel.textContent = `Download ${fileName}`;
+      if (hubLink) hubLink.href = `index.html?tool=${encodeURIComponent(tool.id)}`;
+
+      if (tool.command && cmdRow && cmdVal) {
+        cmdRow.classList.remove('hidden');
+        cmdVal.textContent = tool.command;
+      }
+
+      if (stepsList) {
+        const steps = (tool.installGuide && Array.isArray(tool.installGuide.steps))
+          ? tool.installGuide.steps
+          : [`Save ${fileName} to your computer and load it in your CAD/BIM app.`];
+        stepsList.innerHTML = '';
+        steps.forEach((step, idx) => {
+          const li = document.createElement('li');
+          li.textContent = `${idx + 1}. ${String(step).replace(/`/g, '')}`;
+          stepsList.appendChild(li);
+        });
+      }
+
+      function esc(v) {
+        return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      window.triggerForcedDownloadNow = function() {
+        // Force real disk download via same-origin Blob for .lsp / script files (prevents raw code opening in browser)
+        if (!isOther && !isPyRevit && tool.codeSnippet) {
+          const blob = new Blob([tool.codeSnippet], { type: 'application/octet-stream' });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            URL.revokeObjectURL(blobUrl);
+          }, 1500);
+          if (statusText) {
+            statusText.innerHTML = `<strong>Downloading ${esc(fileName)}</strong> directly to your Downloads folder. If it did not start automatically, click the button below.`;
+          }
+          return;
+        }
+
+        // Binary archives / installers (.zip hosted on same origin, .exe on GitHub Releases)
+        const targetUrl = tool.downloadGithubOnly
+          ? (tool.downloadUrl || 'https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe')
+          : tool.downloadUrl;
+
+        if (targetUrl) {
+          const a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = fileName;
+          if (/^https?:\/\//i.test(targetUrl) && !targetUrl.startsWith(window.location.origin)) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            if (a.parentNode) a.parentNode.removeChild(a);
+          }, 500);
+          if (statusText) {
+            statusText.innerHTML = `<strong>Downloading ${esc(fileName)}</strong>... Check your browser downloads bar, or click below to retry.`;
+          }
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(window.triggerForcedDownloadNow, 200);
+      });
+    })();
+  </script>
+</body>
+</html>
