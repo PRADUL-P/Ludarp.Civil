@@ -1783,7 +1783,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (successWaNote) {
       if (hasPhone) {
         successWaNote.classList.remove('hidden');
-        successWaNote.innerHTML = `<strong class="text-amber-300"><i class="fa-regular fa-clock"></i> WhatsApp (+${escapeHtml(cleanPhone)}):</strong> WhatsApp messages take some time because they require <strong>admin confirmation</strong> before sending from +91 94977 66902. Check your email for instant access.`;
+        successWaNote.innerHTML = `<strong class="text-amber-300"><i class="fa-regular fa-clock"></i> WhatsApp (+${escapeHtml(cleanPhone)}):</strong> WhatsApp messages take some time because they require <strong>admin confirmation</strong> before sending from our official WhatsApp account. Check your email for instant access.`;
       } else {
         successWaNote.classList.add('hidden');
       }
@@ -1801,52 +1801,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Ask Pradul on WhatsApp for the file or link
+  // Open in-site private message modal for admin without exposing admin's WhatsApp number publicly
   window.askPradulOnWhatsApp = function() {
     const tool = state.verifyingTool;
-    if (!tool) return;
-
+    const toolId = tool ? tool.id : '';
     const nameInput = document.getElementById('leadNameInput');
     const emailInput = document.getElementById('leadEmailInput');
     const phoneInput = document.getElementById('leadPhoneInput');
     const orgInput = document.getElementById('leadOrgInput');
 
-    const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'Prospective User';
+    const name = nameInput && nameInput.value.trim() ? nameInput.value.trim() : '';
     const email = emailInput && emailInput.value.trim() ? emailInput.value.trim() : '';
     const phone = phoneInput && phoneInput.value.trim() ? phoneInput.value.trim() : '';
     const org = orgInput && orgInput.value.trim() ? orgInput.value.trim() : '';
+    if (name) saveUser({ name, email, phone, org });
 
-    const contact = [phone, email].filter(Boolean).join(' / ') || 'WhatsApp';
-    const links = buildToolLinksForLead(tool);
-    const { cleanPhone, msg: replyMsg } = buildLeadWhatsAppPayload(name, tool, phone, links);
-
-    // Save lead record
-    saveLead({
-      name,
-      email: email || 'N/A',
-      phone: phone || 'N/A',
-      cleanPhone: cleanPhone || '',
-      whatsappMessage: replyMsg,
-      org: org || 'N/A',
-      toolId: tool.id,
-      toolTitle: tool.title,
-      version: tool.version || 'v2.0',
-      command: tool.command || 'N/A',
-      downloadUrl: links.directDlUrl,
-      toolUrl: links.toolHubUrl,
-      timestamp: new Date().toISOString(),
-      method: 'WhatsApp Request'
-    });
-    if (name !== 'Prospective User') {
-      saveUser({ name, email, phone, org });
+    closeDownloadVerification();
+    openFeedbackModal(toolId, 'message');
+    const msgInput = document.getElementById('feedbackMessageInput');
+    if (msgInput && !msgInput.value.trim() && tool) {
+      msgInput.value = `Hello, I need assistance or download support for ${tool.title}.`;
     }
-    logTelemetryEvent('share', tool.id, { channel: 'whatsapp_request', name });
-
-    const toolHubUrl = links.toolHubUrl;
-    const msg = `Hello Pradul, I would like to request the download file / link for *${tool.title}* (${tool.version || 'v2.0'}).\n\n*My Details:*\n• Name: ${name}\n• Contact (WhatsApp/Email): ${contact}\n• Company/Role: ${org || 'Civil Engineering'}\n\n🌐 Tool Reference:\n${toolHubUrl}`;
-
-    window.open(`https://wa.me/919497766902?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-    showToast('Opening WhatsApp to message Pradul (+91 94977 66902)...', 'fa-brands fa-whatsapp');
   };
 
   // Ask Pradul via Email for the file or link
