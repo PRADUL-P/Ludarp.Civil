@@ -133,6 +133,45 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // 0C. FEEDBACK, BUG REPORTS & TOOL REQUESTS
+    if (data.action === "submit_feedback") {
+      var fbSheet = ss.getSheetByName("Feedback") || ss.insertSheet("Feedback");
+      if (fbSheet.getLastRow() === 0) {
+        var fbHeaders = ["Timestamp", "Type", "Tool", "Name", "Contact", "Details"];
+        fbSheet.appendRow(fbHeaders);
+        var fbHeadRange = fbSheet.getRange(1, 1, 1, fbHeaders.length);
+        fbHeadRange.setBackground("#0f172a");
+        fbHeadRange.setFontColor("#38bdf8");
+        fbHeadRange.setFontWeight("bold");
+        fbSheet.setFrozenRows(1);
+      }
+      var fbType = String(data.feedbackType || "feedback").trim();
+      var fbTool = String(data.toolTitle || "General / Website").trim();
+      var fbName = String(data.name || "Visitor").trim();
+      var fbContact = String(data.contact || "N/A").trim();
+      var fbMsg = String(data.message || "").trim();
+      fbSheet.appendRow([
+        data.timestamp ? new Date(data.timestamp).toLocaleString() : new Date().toLocaleString(),
+        fbType,
+        fbTool,
+        fbName,
+        fbContact,
+        fbMsg
+      ]);
+      try {
+        var fbAdmin = Session.getActiveUser().getEmail() || ADMIN_SENDER_EMAIL;
+        if (fbAdmin) {
+          GmailApp.sendEmail(fbAdmin, "[Feedback: " + fbType + "] " + fbTool + " - " + fbName, "From: " + fbName + " (" + fbContact + ")\nTool: " + fbTool + "\nType: " + fbType + "\n\n" + fbMsg, {
+            name: "Ludarp Feedback Alert"
+          });
+        }
+      } catch (fbMailErr) {}
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        action: "submit_feedback"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var sheet = ss.getSheetByName("Leads") || ss.getActiveSheet();
     
     // Auto-create header row with styling if sheet is blank

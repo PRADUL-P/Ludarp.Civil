@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const state = {
     activeTab: 'all',          // 'all' | 'AutoLISP' | 'pyRevit' | 'Other' | 'upcoming' | 'shortcuts'
     searchQuery: '',
+    typeFilter: 'all',         // 'all' | 'video' | 'featured' | 'lsp' | 'zip' | 'exe'
+    compatFilter: 'all',       // 'all' | 'AutoCAD' | 'AutoCAD 2020' | 'Revit' | 'Windows'
     subFilter: 'all',
     sortBy: 'featured',        // 'featured' | 'newest' | 'name'
     shortcutPhase: 'all',      // 'all' | 'Basics' | 'Intermediate' | 'Advanced' | 'Expert'
@@ -129,19 +131,28 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= DOM REFS =================
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const themeIcon = document.getElementById('themeIcon');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+  const mobileNavMenu = document.getElementById('mobileNavMenu');
   const platformTabs = document.getElementById('platformTabs');
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
+  const typeFilterSelect = document.getElementById('typeFilterSelect');
+  const compatFilterSelect = document.getElementById('compatFilterSelect');
   const subFilterSelect = document.getElementById('subFilterSelect');
   const sortSelect = document.getElementById('sortSelect');
   const visibleCount = document.getElementById('visibleCount');
+  const visibleCountLabel = document.getElementById('visibleCountLabel');
   const activeSearchTag = document.getElementById('activeSearchTag');
+  const inlineResetBtn = document.getElementById('inlineResetBtn');
   
   const toolsGrid = document.getElementById('toolsGrid');
   const shortcutsContainer = document.getElementById('shortcutsContainer');
   const shortcutsGrid = document.getElementById('shortcutsGrid');
   const studioContainer = document.getElementById('studioContainer');
   const emptyState = document.getElementById('emptyState');
+  const emptyStateTitle = document.getElementById('emptyStateTitle');
+  const emptyStateDesc = document.getElementById('emptyStateDesc');
   const resetFiltersBtn = document.getElementById('resetFiltersBtn');
 
   // Shortcuts Pagination
@@ -169,12 +180,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCategoryBadge = document.getElementById('modalCategoryBadge');
   const modalVersionBadge = document.getElementById('modalVersionBadge');
   const modalCompatibilityBadge = document.getElementById('modalCompatibilityBadge');
+  const modalDateBadge = document.getElementById('modalDateBadge');
   const modalTitle = document.getElementById('modalTitle');
   const modalSummary = document.getElementById('modalSummary');
   const modalCommand = document.getElementById('modalCommand');
   const copyCommandBtn = document.getElementById('copyCommandBtn');
   const modalInstallType = document.getElementById('modalInstallType');
   const modalInstallSteps = document.getElementById('modalInstallSteps');
+  const modalSafetyText = document.getElementById('modalSafetyText');
+  const modalVersionHistoryList = document.getElementById('modalVersionHistoryList');
+  const modalReportIssueBtn = document.getElementById('modalReportIssueBtn');
   const modalCodeSnippet = document.getElementById('modalCodeSnippet');
   const modalCopyCodeBtn = document.getElementById('modalCopyCodeBtn');
   const modalDownloadBtn = document.getElementById('modalDownloadBtn');
@@ -277,6 +292,56 @@ document.addEventListener('DOMContentLoaded', () => {
     if (countRevitEl) countRevitEl.textContent = revitShortcuts;
   }
 
+  // ================= MOBILE NAV & TAB HELPERS =================
+  window.closeMobileNav = function() {
+    if (mobileNavMenu) mobileNavMenu.classList.add('hidden');
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    if (mobileMenuIcon) mobileMenuIcon.className = 'fa-solid fa-bars';
+  };
+
+  if (mobileMenuBtn && mobileNavMenu) {
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileNavMenu.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      if (mobileMenuIcon) mobileMenuIcon.className = isHidden ? 'fa-solid fa-bars' : 'fa-solid fa-xmark';
+    });
+  }
+
+  function setActiveTabButton(targetTab) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const isCurrent = b.getAttribute('data-tab') === targetTab;
+      b.classList.toggle('tab-btn-active', isCurrent);
+      b.classList.toggle('font-bold', isCurrent);
+      b.classList.toggle('font-semibold', !isCurrent);
+      b.classList.toggle('border-brand-cyan', isCurrent);
+      b.classList.toggle('border-transparent', !isCurrent);
+      b.classList.toggle('text-slate-400', !isCurrent);
+    });
+  }
+
+  function resetAllToolFilters(includeTab = true) {
+    if (includeTab) {
+      state.activeTab = 'all';
+      setActiveTabButton('all');
+    }
+    state.searchQuery = '';
+    state.typeFilter = 'all';
+    state.compatFilter = 'all';
+    state.subFilter = 'all';
+    state.sortBy = 'featured';
+    state.shortcutPhase = 'all';
+    state.shortcutSoftware = 'all';
+    state.shortcutPage = 1;
+    if (searchInput) searchInput.value = '';
+    if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+    if (typeFilterSelect) typeFilterSelect.value = 'all';
+    if (compatFilterSelect) compatFilterSelect.value = 'all';
+    if (subFilterSelect) subFilterSelect.value = 'all';
+    if (sortSelect) sortSelect.value = 'featured';
+    render();
+    showToast('Filters reset', 'fa-rotate-left');
+  }
+
   // ================= PLATFORM TABS =================
   platformTabs.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
@@ -286,15 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.activeTab === targetTab) return;
 
     state.activeTab = targetTab;
-
-    // Update active tab styles
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.classList.remove('border-brand-cyan', 'text-brand-cyan', 'bg-brand-cyan/10');
-      b.classList.add('border-transparent', 'text-slate-400');
-    });
-    btn.classList.remove('border-transparent', 'text-slate-400');
-    btn.classList.add('border-brand-cyan', 'text-brand-cyan', 'bg-brand-cyan/10');
-
+    setActiveTabButton(targetTab);
     render();
   });
 
@@ -312,6 +369,20 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   });
 
+  if (typeFilterSelect) {
+    typeFilterSelect.addEventListener('change', (e) => {
+      state.typeFilter = e.target.value;
+      render();
+    });
+  }
+
+  if (compatFilterSelect) {
+    compatFilterSelect.addEventListener('change', (e) => {
+      state.compatFilter = e.target.value;
+      render();
+    });
+  }
+
   subFilterSelect.addEventListener('change', (e) => {
     state.subFilter = e.target.value;
     render();
@@ -322,29 +393,8 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   });
 
-  resetFiltersBtn.addEventListener('click', () => {
-    state.activeTab = 'all';
-    state.searchQuery = '';
-    state.subFilter = 'all';
-    state.sortBy = 'featured';
-    state.shortcutPhase = 'all';
-    searchInput.value = '';
-    clearSearchBtn.classList.add('hidden');
-    subFilterSelect.value = 'all';
-    sortSelect.value = 'featured';
-
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      const isAll = b.getAttribute('data-tab') === 'all';
-      b.classList.toggle('border-brand-cyan', isAll);
-      b.classList.toggle('text-brand-cyan', isAll);
-      b.classList.toggle('bg-brand-cyan/10', isAll);
-      b.classList.toggle('border-transparent', !isAll);
-      b.classList.toggle('text-slate-400', !isAll);
-    });
-
-    render();
-    showToast('Filters reset', 'fa-rotate-left');
-  });
+  resetFiltersBtn.addEventListener('click', () => resetAllToolFilters(true));
+  if (inlineResetBtn) inlineResetBtn.addEventListener('click', () => resetAllToolFilters(false));
 
   // ================= SHORTCUT PHASE FILTERS =================
   shortcutPhaseFilters.addEventListener('click', (e) => {
@@ -377,6 +427,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ================= SHARED DISPLAY HELPERS =================
+  function formatToolDate(dateStr) {
+    if (!dateStr) return '2026';
+    const d = new Date(dateStr + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return String(dateStr);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function updateEmptyAndCountStatus(count, tab) {
+    if (visibleCount) visibleCount.textContent = count;
+    if (visibleCountLabel) {
+      const noun = count === 1 ? 'tool' : 'tools';
+      const shortcutNoun = count === 1 ? 'shortcut' : 'shortcuts';
+      visibleCountLabel.textContent =
+        tab === 'shortcuts' ? `CAD & BIM ${shortcutNoun}` :
+        tab === 'upcoming' ? `roadmap & testing ${noun}` :
+        tab === 'AutoLISP' ? `AutoCAD LISP ${noun}` :
+        tab === 'pyRevit' ? `Revit & pyRevit ${noun}` :
+        tab === 'Other' ? `utility ${noun}` :
+        `published ${noun}`;
+    }
+
+    const activeTags = [];
+    if (state.searchQuery) activeTags.push(`"${state.searchQuery}"`);
+    if (state.typeFilter !== 'all') activeTags.push(`Type: ${state.typeFilter}`);
+    if (state.compatFilter !== 'all') activeTags.push(`Software: ${state.compatFilter}`);
+    if (state.subFilter !== 'all') activeTags.push(`Workflow: ${state.subFilter}`);
+
+    if (activeSearchTag) {
+      if (activeTags.length > 0 && tab !== 'shortcuts') {
+        activeSearchTag.textContent = activeTags.join(' • ');
+        activeSearchTag.classList.remove('hidden');
+      } else {
+        activeSearchTag.classList.add('hidden');
+      }
+    }
+    if (inlineResetBtn) {
+      inlineResetBtn.classList.toggle('hidden', activeTags.length === 0 || tab === 'shortcuts');
+    }
+
+    if (count === 0) {
+      if (emptyStateTitle) {
+        emptyStateTitle.textContent = state.searchQuery
+          ? `No results found for "${state.searchQuery}"`
+          : 'No matching tools found';
+      }
+      if (emptyStateDesc) {
+        emptyStateDesc.textContent = activeTags.length > 0
+          ? `Active filters (${activeTags.join(', ')}) returned 0 items. Clear filters or request a custom tool.`
+          : 'No items available in this view yet.';
+      }
+    }
+  }
+
   // ================= RENDER TOOLS =================
   function renderTools() {
     let sourceList = state.activeTab === 'upcoming' ? upcomingList : publishedList;
@@ -384,6 +488,23 @@ document.addEventListener('DOMContentLoaded', () => {
     let filtered = sourceList.filter(tool => {
       if (state.activeTab !== 'all' && state.activeTab !== 'upcoming') {
         if (tool.category !== state.activeTab) return false;
+      }
+
+      if (state.typeFilter !== 'all') {
+        if (state.typeFilter === 'video' && !tool.videoUrl) return false;
+        if (state.typeFilter === 'featured' && !tool.featured) return false;
+        if (state.typeFilter === 'lsp' && tool.category !== 'AutoLISP' && tool.fileExtension !== 'lsp') return false;
+        if (state.typeFilter === 'zip' && tool.category !== 'pyRevit' && tool.fileExtension !== 'zip') return false;
+        if (state.typeFilter === 'exe' && !tool.downloadGithubOnly && tool.fileExtension !== 'exe') return false;
+      }
+
+      if (state.compatFilter !== 'all') {
+        const compat = (tool.compatibility || '').toLowerCase();
+        if (state.compatFilter === 'AutoCAD 2020') {
+          if (!compat.includes('autocad') || !(/2020|2018|2016|2019/.test(compat))) return false;
+        } else if (!compat.includes(state.compatFilter.toLowerCase())) {
+          return false;
+        }
       }
 
       if (state.subFilter !== 'all') {
@@ -419,13 +540,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return 0;
     });
 
-    visibleCount.textContent = filtered.length;
+    updateEmptyAndCountStatus(filtered.length, state.activeTab);
     emptyState.classList.toggle('hidden', filtered.length > 0);
     toolsGrid.classList.toggle('hidden', filtered.length === 0);
 
     // AutoCAD AutoLISP Banner with direct GitHub link
     const cadBanner = state.activeTab === 'AutoLISP' ? `
-      <div class="col-span-1 md:col-span-2 lg:col-span-3 p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+      <div class="hub-grid-banner p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center font-bold text-lg flex-shrink-0 border border-red-500/30">
             <i class="fa-solid fa-code"></i>
@@ -451,7 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // pyRevit Installation Notice & GitHub Repo Banner
     const pyRevitBanner = state.activeTab === 'pyRevit' ? `
-      <div class="col-span-1 md:col-span-2 lg:col-span-3 p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+      <div class="hub-grid-banner p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center font-bold text-lg flex-shrink-0 border border-blue-500/30">
             <i class="fa-solid fa-cubes-stacked"></i>
@@ -484,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Other Tools Banner (Desktop Automation & Standalone Tools)
     const otherBanner = state.activeTab === 'Other' ? `
-      <div class="col-span-1 md:col-span-2 lg:col-span-3 p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+      <div class="hub-grid-banner p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-bold text-lg flex-shrink-0 border border-sky-500/30">
             <i class="fa-solid fa-toolbox"></i>
@@ -562,89 +683,73 @@ document.addEventListener('DOMContentLoaded', () => {
         )
       );
 
+    const fallbackRepo = isLisp ? 'https://github.com/PRADUL-P/Tools-for-AutoCAD' :
+                         isPyRevit ? 'https://github.com/PRADUL-P/Tools-for-Revit' :
+                         isOther ? 'https://github.com/PRADUL-P/Drawing-Packager' :
+                         'https://github.com/PRADUL-P';
+
     return `
       <div id="tool-card-${tool.id}" class="tool-card group relative flex flex-col justify-between bg-slate-900/90 dark:bg-brand-surface border border-slate-800 dark:border-brand-border rounded-2xl p-5 shadow-lg hover:border-brand-cyan transition-all">
         <div>
-          <!-- Top Row: Category, Version, Status & Share -->
-          <div class="flex items-center justify-between gap-2 mb-3">
+          <!-- 1. Top Row: Software Category + Version & Status Badge -->
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono border ${platformColor} flex items-center gap-1.5">
-                <i class="${platformIcon}"></i> ${tool.categoryLabel}
+                <i class="${platformIcon}"></i> ${escapeHtml(tool.categoryLabel)}
               </span>
-              <span class="px-2 py-0.5 rounded text-xs font-mono text-slate-400 bg-slate-800/80 border border-slate-700/60">
-                ${tool.version}
+              <span class="px-2 py-0.5 rounded text-xs font-mono font-semibold text-slate-300 bg-slate-800 border border-slate-700/60">
+                ${escapeHtml(tool.version || 'v1.0')}
               </span>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
               ${tool.id === 'desktop-drawing-packager' ? `
                 <span id="badgeGithubDownloads-desktop-drawing-packager" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1" title="Real-time releases downloads from GitHub">
-                  <i class="fa-brands fa-github text-[9px]"></i> ${state.githubPackagerDownloads}+ Downloads
+                  <i class="fa-brands fa-github text-[9px]"></i> ${state.githubPackagerDownloads}+
                 </span>
               ` : ''}
               ${statusBadge}
-              <button onclick="shareTool('${tool.id}', event)" 
-                      title="Share direct link to ${escapeHtml(tool.title)}" 
-                      class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-brand-cyan/20 text-slate-400 hover:text-brand-cyan border border-slate-700 hover:border-brand-cyan/40 flex items-center justify-center text-xs transition-all hover:scale-110"
-                      aria-label="Share tool">
-                <i class="fa-solid fa-share-nodes text-[11px]"></i>
-              </button>
             </div>
           </div>
 
-          <!-- Title -->
-          <h3 class="text-lg font-bold text-slate-100 group-hover:text-brand-cyan transition-colors leading-snug">
+          <!-- 2. Tool Name -->
+          <h3 class="text-base sm:text-lg font-bold text-slate-100 group-hover:text-brand-cyan transition-colors leading-snug">
             ${escapeHtml(tool.title)}
           </h3>
 
-          <!-- Command Trigger Callout -->
-          <div class="mt-2.5 flex items-center justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800">
+          <!-- 3. Summary Description (1-2 lines) -->
+          <p class="text-xs text-slate-300 mt-2 line-clamp-2 leading-relaxed">
+            ${escapeHtml(tool.summary)}
+          </p>
+
+          <!-- 4. Command or Installation Path -->
+          <div class="mt-3 flex items-center justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 gap-2">
             <div class="flex items-center gap-2 overflow-hidden">
               <span class="text-[10px] uppercase font-bold text-slate-400 font-mono flex-shrink-0">
-                ${isUpcoming ? 'Planned Cmd:' : 'Command:'}
+                ${isUpcoming ? 'Planned:' : 'Cmd:'}
               </span>
               <code class="text-xs font-mono font-bold text-brand-cyan truncate select-all">${escapeHtml(tool.command || 'N/A')}</code>
             </div>
             ${tool.command ? `
               <button onclick="copyToClipboard('${escapeJs(tool.command)}', 'Command copied!')" 
-                      title="Copy Command" class="text-slate-400 hover:text-white px-1.5 py-0.5 text-xs transition-colors">
+                      title="Copy Command" class="text-slate-400 hover:text-white px-1.5 py-0.5 text-xs transition-colors flex-shrink-0">
                 <i class="fa-regular fa-copy"></i>
               </button>
             ` : ''}
           </div>
 
-          <!-- Time Savings & Efficiency Badge -->
+          <!-- 5. Productivity Improvement (Preserved Time-Saving Comparison) -->
           ${tool.comparison && tool.comparison.timeSavings ? `
-            <div class="mt-2 flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-xl">
-              <i class="fa-solid fa-gauge-high text-[10px]"></i>
+            <div class="mt-2.5 flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1.5 rounded-xl">
+              <i class="fa-solid fa-gauge-high text-[11px] flex-shrink-0"></i>
               <span class="truncate font-semibold">${escapeHtml(tool.comparison.timeSavings)}</span>
             </div>
-          ` : ''}
-
-          <!-- Summary Description -->
-          <p class="text-xs text-slate-300 mt-2.5 line-clamp-2 leading-relaxed">
-            ${escapeHtml(tool.summary)}
-          </p>
-
-          <!-- Video Walkthrough Link if Available -->
-          ${tool.videoUrl ? `
-            <a href="${tool.videoUrl}" target="_blank" rel="noopener noreferrer" 
-               title="Watch ${escapeHtml(tool.videoTitle || 'Video Walkthrough')} on YouTube"
-               class="mt-3 flex items-center justify-between p-2 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/30 text-xs font-semibold text-red-200 transition-all group/vid">
-              <div class="flex items-center gap-2">
-                <i class="fa-brands fa-youtube text-red-400 text-sm"></i>
-                <span class="text-[11px] font-bold text-slate-200">Video Walkthrough (YouTube)</span>
-              </div>
-              <span class="text-[10px] font-mono text-red-400 flex items-center gap-1 group-hover/vid:translate-x-0.5 transition-transform">
-                Watch <i class="fa-solid fa-play text-[8px]"></i>
-              </span>
-            </a>
           ` : ''}
 
           <!-- Planned Features if Upcoming -->
           ${isUpcoming && tool.plannedFeatures ? `
             <div class="mt-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
               <div class="text-[10px] uppercase font-bold text-amber-400 font-mono mb-1 flex items-center gap-1">
-                <i class="fa-solid fa-list-check"></i> Development Specs:
+                <i class="fa-solid fa-list-check"></i> Planned Specs:
               </div>
               <ul class="text-[11px] text-slate-300 space-y-1 list-disc list-inside">
                 ${tool.plannedFeatures.slice(0, 2).map(f => `<li>${escapeHtml(f)}</li>`).join('')}
@@ -652,15 +757,20 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           ` : ''}
 
-          <!-- Compatibility -->
-          <div class="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">
-            <i class="fa-solid fa-microchip text-brand-cyan"></i>
-            <span class="truncate">${escapeHtml(tool.compatibility)}</span>
+          <!-- 6. Software Compatibility & Last Updated Date -->
+          <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-400 font-mono flex-wrap">
+            <span class="flex items-center gap-1.5 truncate max-w-full">
+              <i class="fa-solid fa-microchip text-brand-cyan flex-shrink-0"></i>
+              <span class="truncate">${escapeHtml(tool.compatibility)}</span>
+            </span>
+            <span class="text-[10px] text-slate-500 flex-shrink-0">
+              Updated ${escapeHtml(formatToolDate(tool.date))}
+            </span>
           </div>
 
-          <!-- Tags -->
-          <div class="mt-3 flex items-center gap-1.5 flex-wrap">
-            ${tool.tags.map(tag => `
+          <!-- Compact Workflow Tags -->
+          <div class="mt-2.5 flex items-center gap-1.5 flex-wrap">
+            ${tool.tags.slice(0, 4).map(tag => `
               <span onclick="filterByTag('${escapeJs(tag)}')" 
                     class="cursor-pointer text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-brand-cyan transition-all">
                 #${escapeHtml(tag)}
@@ -669,76 +779,57 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
-          ${isUpcoming ? `
-            <!-- Non-Downloadable Area Actions -->
-            <button onclick="openToolModal('${tool.id}', true)" 
-                    class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-700 hover:border-slate-600 transition-all">
-              <i class="fa-solid fa-book-open text-amber-400"></i> View Specs & Architecture
+        <!-- 7. Main Action Buttons (Priority Order & Mobile Readable) -->
+        <div class="mt-4 pt-3.5 border-t border-slate-800 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openToolModal('${tool.id}', ${isUpcoming})" 
+                    class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 hover:border-brand-cyan/40 transition-all">
+              <i class="fa-solid fa-eye text-brand-cyan"></i>
+              <span>${isUpcoming ? 'View Specs' : 'Details & Code'}</span>
             </button>
-            <button onclick="shareTool('${tool.id}', event)" 
-                    title="Share direct link to ${escapeHtml(tool.title)}" 
-                    class="py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-brand-cyan border border-zinc-700 hover:border-brand-cyan/40 text-xs font-semibold flex items-center justify-center transition-all hover:scale-105"
-                    aria-label="Share tool">
-              <i class="fa-solid fa-share-nodes text-xs"></i>
-            </button>
-            <span class="py-2 px-3 rounded-xl bg-slate-800/50 text-slate-500 border border-slate-700/50 text-xs font-mono font-semibold flex items-center gap-1.5 cursor-not-allowed" title="Non-downloadable: In active development">
-              <i class="fa-solid fa-lock text-[10px]"></i> In Pipeline
-            </span>
-          ` : `
-            <!-- Published Downloadable Actions -->
-            <button onclick="openToolModal('${tool.id}', false)" 
-                    class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-700 hover:border-slate-600 transition-all">
-              <i class="fa-solid fa-eye text-brand-cyan"></i> Details & Code
-            </button>
-            
-            <button onclick="shareTool('${tool.id}', event)" 
-                    title="Share direct link to ${escapeHtml(tool.title)}" 
-                    class="py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-brand-cyan border border-zinc-700 hover:border-brand-cyan/40 text-xs font-semibold flex items-center justify-center transition-all hover:scale-105"
-                    aria-label="Share tool">
-              <i class="fa-solid fa-share-nodes text-xs"></i>
-            </button>
-            
-            ${tool.downloadGithubOnly ? `
-              <button onclick="requestDownloadVerification('${tool.id}')" 
-                 title="Verified Download (1-Click .exe)" 
-                 class="py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 text-xs font-semibold flex items-center gap-1.5 transition-all hover:scale-105 shadow-sm">
-                <i class="fa-solid fa-bolt text-amber-400"></i>
-                <span class="text-xs font-bold">1-Click .exe</span>
-                <i class="fa-solid fa-download text-[10px]"></i>
-              </button>
-
-              <a href="${tool.releasePageUrl || 'https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0'}" target="_blank" rel="noopener noreferrer" 
-                 title="📦 GitHub Release Page (${tool.version || 'v3.0'})"
-                 class="py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500 text-xs font-semibold flex items-center gap-1.5 transition-all">
-                <i class="fa-solid fa-box-archive text-purple-400 text-xs"></i>
-                <span class="hidden sm:inline text-[11px]">${tool.version || 'v3.0'}</span>
-              </a>
-
-              <a href="${tool.githubUrl || 'https://github.com/PRADUL-P/Drawing-Packager'}" target="_blank" rel="noopener noreferrer" 
-                 title="📄 Main Repository"
-                 class="py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500 text-xs font-semibold flex items-center gap-1.5 transition-all">
-                <i class="fa-brands fa-github text-sm"></i>
-                <span class="hidden sm:inline text-[11px]">Repo</span>
-              </a>
+            ${isUpcoming ? `
+              <span class="py-2 px-3 rounded-xl bg-slate-800/50 text-slate-400 border border-slate-700/50 text-xs font-mono font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed" title="In active development">
+                <i class="fa-solid fa-lock text-[10px]"></i>
+                <span>In Pipeline</span>
+              </span>
             ` : `
-              <a href="${tool.githubUrl || (isLisp ? 'https://github.com/PRADUL-P/Tools-for-AutoCAD' : isPyRevit ? 'https://github.com/PRADUL-P/Tools-for-Revit' : 'https://github.com/PRADUL-P')}" 
-                 target="_blank" rel="noopener noreferrer" 
-                 title="Open ${escapeHtml(tool.title)} in GitHub"
-                 class="py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500 text-xs font-semibold flex items-center gap-1.5 transition-all">
-                <i class="fa-brands fa-github text-sm"></i>
-                <span class="hidden sm:inline text-[11px]">Repo</span>
-              </a>
-
               <button onclick="requestDownloadVerification('${tool.id}')" 
-                      title="${isPyRevit ? 'Download Full Extension (.zip)' : 'Download .lsp'}" 
-                      class="py-2 px-3 rounded-xl ${isPyRevit ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/40' : 'bg-brand-cyan/20 hover:bg-brand-cyan/30 text-brand-cyan border-brand-cyan/30'} border text-xs font-semibold flex items-center gap-1.5 transition-all">
+                      class="py-2 px-3 rounded-xl ${isPyRevit ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/40' : 'bg-brand-cyan/20 hover:bg-brand-cyan/30 text-brand-cyan border-brand-cyan/40'} border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
                 <i class="${isPyRevit ? 'fa-solid fa-file-zipper' : 'fa-solid fa-download'}"></i>
-                <span class="hidden sm:inline">${isPyRevit ? 'Extension (.zip)' : 'Download .lsp'}</span>
+                <span>${isOther ? 'Download .exe' : isPyRevit ? 'Download .zip' : 'Download .lsp'}</span>
               </button>
             `}
-          `}
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${tool.videoUrl ? `
+                <button onclick="openToolDemo('${tool.id}')" 
+                        class="py-1.5 px-2.5 rounded-lg bg-red-600/15 hover:bg-red-600/25 text-red-300 border border-red-500/30 text-[11px] font-semibold flex items-center gap-1.5 transition-all">
+                  <i class="fa-brands fa-youtube text-red-400"></i>
+                  <span>Demo</span>
+                </button>
+              ` : ''}
+              <button onclick="openFeedbackModal('${tool.id}', 'bug')" 
+                      title="Report bug or request improvement"
+                      class="py-1.5 px-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-slate-700/80 text-[11px] font-semibold flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-flag text-amber-400 text-[10px]"></i>
+                <span>Report</span>
+              </button>
+              <a href="${escapeHtml(tool.githubUrl || fallbackRepo)}" target="_blank" rel="noopener noreferrer" 
+                 title="Open ${escapeHtml(tool.title)} in GitHub"
+                 class="py-1.5 px-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 text-[11px] font-semibold flex items-center gap-1 transition-all">
+                <i class="fa-brands fa-github"></i>
+                <span>Repo</span>
+              </a>
+            </div>
+            <button onclick="shareTool('${tool.id}', event)" 
+                    title="Share direct link to ${escapeHtml(tool.title)}" 
+                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-brand-cyan/20 text-slate-300 hover:text-brand-cyan border border-slate-700 hover:border-brand-cyan/40 flex items-center justify-center text-xs transition-all flex-shrink-0"
+                    aria-label="Share tool">
+              <i class="fa-solid fa-share-nodes"></i>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -769,7 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     });
 
-    visibleCount.textContent = filtered.length;
+    updateEmptyAndCountStatus(filtered.length, 'shortcuts');
     emptyState.classList.toggle('hidden', filtered.length > 0);
     shortcutsGrid.classList.toggle('hidden', filtered.length === 0);
 
@@ -958,9 +1049,34 @@ document.addEventListener('DOMContentLoaded', () => {
     modalCategoryBadge.textContent = tool.categoryLabel;
     modalVersionBadge.textContent = tool.version;
     modalCompatibilityBadge.textContent = tool.compatibility;
+    if (modalDateBadge) modalDateBadge.textContent = `Updated: ${formatToolDate(tool.date)}`;
     modalTitle.textContent = tool.title;
     modalSummary.textContent = tool.summary;
     modalCommand.textContent = tool.command || 'Planned';
+    if (modalSafetyText) {
+      modalSafetyText.textContent = tool.safetyNote || `Tested on ${tool.compatibility}. Always run on a backup copy and review CAD/BIM outputs before project submission.`;
+    }
+    if (modalVersionHistoryList) {
+      const historyItems = Array.isArray(tool.versionHistory) && tool.versionHistory.length
+        ? tool.versionHistory
+        : [{
+            version: tool.version || 'v1.0',
+            date: formatToolDate(tool.date),
+            notes: (tool.comparison && tool.comparison.stepsSaved) ? tool.comparison.stepsSaved : tool.summary
+          }];
+      modalVersionHistoryList.innerHTML = historyItems.map(h => `
+        <li class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start justify-between gap-3">
+          <div>
+            <span class="font-mono font-bold text-brand-cyan">${escapeHtml(h.version)}</span>
+            <p class="text-slate-300 text-[11px] mt-0.5 leading-relaxed">${escapeHtml(h.notes)}</p>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${escapeHtml(h.date || '')}</span>
+        </li>
+      `).join('');
+    }
+    if (modalReportIssueBtn) {
+      modalReportIssueBtn.onclick = () => openFeedbackModal(tool.id, 'bug');
+    }
 
     // ⏱️ Workflow Comparison: Without Tool vs. With Tool
     if (tool.comparison) {
@@ -1089,6 +1205,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = 'hidden';
   };
 
+  window.openToolDemo = function(toolId) {
+    openToolModal(toolId, false);
+    setTimeout(() => {
+      if (modalVideoSection && !modalVideoSection.classList.contains('hidden')) {
+        modalVideoSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 120);
+  };
+
   function closeToolModal() {
     toolModal.classList.add('hidden');
     document.body.style.overflow = 'auto';
@@ -1155,9 +1280,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       closeToolModal();
       closeGuideModal();
+      if (typeof closeFeedbackModal === 'function') closeFeedbackModal();
       if (typeof closePrivacyModal === 'function') closePrivacyModal();
       if (typeof closeShareModal === 'function') closeShareModal();
       if (typeof closeDownloadVerification === 'function') closeDownloadVerification();
+      if (typeof closeMobileNav === 'function') closeMobileNav();
     }
   });
 
@@ -2356,15 +2483,8 @@ document.addEventListener('DOMContentLoaded', () => {
       state.activeTab = 'all';
     }
 
-    // Sync tab button active classes
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      const isCurrent = b.getAttribute('data-tab') === state.activeTab;
-      b.classList.toggle('border-brand-cyan', isCurrent);
-      b.classList.toggle('text-brand-cyan', isCurrent);
-      b.classList.toggle('bg-brand-cyan/10', isCurrent);
-      b.classList.toggle('border-transparent', !isCurrent);
-      b.classList.toggle('text-slate-400', !isCurrent);
-    });
+    // Sync tab button active classes cleanly via shared helper
+    setActiveTabButton(state.activeTab);
 
     render();
 
@@ -2382,5 +2502,80 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`Viewing shared tool: ${tool.title}`, 'fa-share-nodes');
     }, 150);
   }
+
+  // ================= FEEDBACK, BUG REPORT & TOOL REQUEST MODAL =================
+  const feedbackModal = document.getElementById('feedbackModal');
+  const feedbackToolSelect = document.getElementById('feedbackToolSelect');
+  const feedbackTypeInput = document.getElementById('feedbackTypeInput');
+  const feedbackNameInput = document.getElementById('feedbackNameInput');
+  const feedbackContactInput = document.getElementById('feedbackContactInput');
+  const feedbackMessageInput = document.getElementById('feedbackMessageInput');
+
+  if (feedbackToolSelect) {
+    [...publishedList, ...upcomingList].forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.title;
+      opt.textContent = `${t.title} (${t.categoryLabel || t.category})`;
+      opt.dataset.toolId = t.id;
+      feedbackToolSelect.appendChild(opt);
+    });
+  }
+
+  window.openFeedbackModal = function(toolId = '', mode = 'bug') {
+    if (!feedbackModal) return;
+    if (feedbackTypeInput) feedbackTypeInput.value = mode || 'bug';
+    if (feedbackToolSelect) {
+      const all = [...publishedList, ...upcomingList];
+      const match = toolId ? all.find(t => t.id === toolId) : null;
+      feedbackToolSelect.value = match ? match.title : 'General / Website';
+    }
+    const saved = getSavedUser();
+    if (feedbackNameInput && saved.name && !feedbackNameInput.value) feedbackNameInput.value = saved.name;
+    if (feedbackContactInput && !feedbackContactInput.value) feedbackContactInput.value = saved.email || saved.phone || '';
+    feedbackModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeFeedbackModal = function() {
+    if (!feedbackModal) return;
+    feedbackModal.classList.add('hidden');
+    if (!toolModal || toolModal.classList.contains('hidden')) {
+      document.body.style.overflow = 'auto';
+    }
+  };
+
+  if (feedbackModal) {
+    feedbackModal.addEventListener('click', (e) => {
+      if (e.target === feedbackModal) closeFeedbackModal();
+    });
+  }
+
+  window.handleFeedbackSubmit = async function(event) {
+    if (event) event.preventDefault();
+    const type = feedbackTypeInput ? feedbackTypeInput.value : 'bug';
+    const toolTitle = feedbackToolSelect ? feedbackToolSelect.value : 'General / Website';
+    const name = feedbackNameInput ? feedbackNameInput.value.trim() : '';
+    const contact = feedbackContactInput ? feedbackContactInput.value.trim() : '';
+    const message = feedbackMessageInput ? feedbackMessageInput.value.trim() : '';
+
+    if (!name || !message) {
+      showToast('Please enter your name and details.', 'fa-circle-exclamation');
+      return;
+    }
+
+    await postLeadToGoogleSheet({
+      action: 'submit_feedback',
+      feedbackType: type,
+      toolTitle,
+      name,
+      contact: contact || 'N/A',
+      message,
+      timestamp: new Date().toISOString()
+    });
+
+    if (feedbackMessageInput) feedbackMessageInput.value = '';
+    closeFeedbackModal();
+    showToast('Thank you! Your report/request was submitted to Pradul.', 'fa-circle-check');
+  };
 
 });

@@ -1114,6 +1114,23 @@ const toolsData = [
       "Multi-Folder Batch Mode (Toggle ON/OFF): Drop multiple folders, edit Client & Project names inline per folder, save `info.txt`, and preview output names.",
       "Click `Generate Packages` (or Batch Generate) to export your 3 Client files (`{client}_{date}.pdf/dwg/zip`) + 3 Project files (`{project}.pdf/dwg/zip`).",
       "Watch the video walkthrough: https://youtu.be/OdTz4SFu0KI"
+    ],
+    "versionHistory": [
+      {
+        "version": "v3.0 (Latest Source)",
+        "date": "2026-12-12",
+        "notes": "Added local database_server.py (127.0.0.1:8765), Start_Database_Demo.bat, CLI folder auto-load, and UTF-16 / BOM / 00share info.txt detection."
+      },
+      {
+        "version": "v3.0 (.exe Release)",
+        "date": "2026-12-03",
+        "notes": "Added Settings page (YYYY-MM-DD default, folder toggles), Multi-Folder Batch Mode, single-button theme toggle, and Windows Unblock setup guide."
+      },
+      {
+        "version": "v2.0",
+        "date": "2026-11-24",
+        "notes": "Standalone Windows .exe release, strict 6-file Client & Project deliverable manifest, and Quality Procedure SOP."
+      }
     ]
   }
 ];
