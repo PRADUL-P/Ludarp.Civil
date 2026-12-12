@@ -87,13 +87,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=4.1" />
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=4.4" />
 
   <!-- Compiled Local Tailwind CSS (No external CDN dependency) -->
-  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=4.1" />
+  <link rel="stylesheet" href="assets/css/hub-tailwind.css?v=4.4" />
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="assets/css/hub-style.css?v=4.1" />
+  <link rel="stylesheet" href="assets/css/hub-style.css?v=4.4" />
 </head>
 
 <body class="blueprint-grid-bg transition-colors duration-300">
@@ -229,7 +229,7 @@
           </div>
           <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 text-center min-w-[100px]">
             <div id="statPyRevitCount" class="text-xl sm:text-2xl font-extrabold text-blue-400">11</div>
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Revit pyRevit</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Revit</div>
           </div>
           <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 text-center min-w-[100px]">
             <div id="statUpcomingCount" class="text-xl sm:text-2xl font-extrabold text-amber-400">18</div>
@@ -300,7 +300,7 @@
       </div>
 
       <!-- Advanced Filters Row: Tool Type, Software Compatibility, Workflow & Sort -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div id="toolsAdvancedFilters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         
         <!-- Tool Type / Capability Filter -->
         <select id="typeFilterSelect" aria-label="Filter by Tool Type" class="w-full bg-slate-900 dark:bg-brand-surface border border-slate-700 dark:border-brand-border text-slate-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-brand-cyan">
@@ -401,6 +401,10 @@
             <i class="fa-solid fa-file-csv text-emerald-400"></i>
             <span>Sheet (.csv)</span>
           </button>
+          <a href="studio.html?v=4.4" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 border border-pink-500/40 flex items-center gap-1.5 transition-all" title="Open Interactive CAD & BIM Quiz + Cheat Sheet">
+            <i class="fa-solid fa-graduation-cap text-pink-400"></i>
+            <span>Interactive Quiz &amp; Cheat Sheet</span>
+          </a>
         </div>
       </div>
 
@@ -1439,16 +1443,22 @@
     </div>
   </div>
 
+  <!-- ================= MOVE TO TOP BUTTON (BOTTOM RIGHT) ================= -->
+  <button id="backToTopBtn" type="button" aria-label="Move to top" title="Move to Top"
+          class="hidden fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-brand-cyan hover:bg-sky-400 text-brand-dark shadow-xl shadow-brand-cyan/30 border border-sky-300/40 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+    <i class="fa-solid fa-arrow-up text-sm"></i>
+  </button>
+
   <!-- ================= TOAST NOTIFICATION ================= -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-brand-cyan/40 text-slate-100 text-xs font-semibold shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all">
+  <div id="toast" class="fixed bottom-20 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-brand-cyan/40 text-slate-100 text-xs font-semibold shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all">
     <i id="toastIcon" class="fa-solid fa-circle-check text-brand-cyan"></i>
     <span id="toastMessage">Success notification!</span>
   </div>
 
   <!-- Scripts (Versioned for cache-busting) -->
-  <script src="assets/js/ludarp-data.js?v=4.1"></script>
-  <script src="assets/js/revit-shortcuts-data.js?v=4.1"></script>
+  <script src="assets/js/ludarp-data.js?v=4.4"></script>
+  <script src="assets/js/revit-shortcuts-data.js?v=4.4"></script>
   <script src="assets/js/tools-data.js?v=4.2"></script>
-  <script src="assets/js/hub-app.js?v=4.3"></script>
+  <script src="assets/js/hub-app.js?v=4.4"></script>
 </body>
 </html>

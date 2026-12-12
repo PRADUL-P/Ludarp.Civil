@@ -146,6 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const activeSearchTag = document.getElementById('activeSearchTag');
   const inlineResetBtn = document.getElementById('inlineResetBtn');
   
+  const toolsAdvancedFilters = document.getElementById('toolsAdvancedFilters');
+  const backToTopBtn = document.getElementById('backToTopBtn');
   const toolsGrid = document.getElementById('toolsGrid');
   const shortcutsContainer = document.getElementById('shortcutsContainer');
   const shortcutsGrid = document.getElementById('shortcutsGrid');
@@ -412,9 +414,23 @@ document.addEventListener('DOMContentLoaded', () => {
     renderShortcuts();
   });
 
+  // ================= MOVE TO TOP BUTTON =================
+  if (backToTopBtn) {
+    const syncBackToTopVisibility = () => {
+      backToTopBtn.classList.toggle('hidden', window.scrollY <= 240);
+    };
+    window.addEventListener('scroll', syncBackToTopVisibility, { passive: true });
+    syncBackToTopVisibility();
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
   // ================= MAIN RENDER DISPATCHER =================
   function render() {
-    if (state.activeTab === 'shortcuts') {
+    const isShortcuts = state.activeTab === 'shortcuts';
+    if (toolsAdvancedFilters) toolsAdvancedFilters.classList.toggle('hidden', isShortcuts);
+    if (isShortcuts) {
       toolsGrid.classList.add('hidden');
       if (studioContainer) studioContainer.classList.add('hidden');
       shortcutsContainer.classList.remove('hidden');
