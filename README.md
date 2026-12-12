@@ -1,64 +1,133 @@
-# LudarpCivil (Ludarp Civil) — AEC & Civil Engineering Tools Hub
+# 🏗️ LUDARP.CIVIL
 
-Official **LudarpCivil** web portal for **Pradul P (Ludarp Civil)** featuring AutoCAD AutoLISP utilities, the **LUDARP pyRevit Toolkit (v2.1)** for Revit, **Drawing Packager (v3.0)**, and an interactive **201 AutoCAD & Revit Shortcuts Quiz + Cheat Sheet**.
+### Engineering | BIM | Automation | Digital Innovation
 
-Official Website: **[LudarpCivil Portal (https://pradul-p.github.io/Ludarp.Civil/)](https://pradul-p.github.io/Ludarp.Civil/)**
+**LUDARP.CIVIL** is an engineering-focused digital platform bringing Civil Engineering, Building Information Modelling (BIM), automation, and technology together.
 
----
+Our goal is to simplify engineering workflows, improve productivity, and develop practical digital tools for the Architecture, Engineering, and Construction (AEC) industry.
 
-## Project Structure
-
-```text
-Ludarp.Civil/
-├── index.html                  # Main AEC Tools Hub (Tools, Shortcuts, Private Admin & Google Sheet Sync)
-├── studio.html                 # Interactive CAD & BIM Quiz (with local user login/history) & Cheat Sheet
-├── profile.jpg                 # Brand logo & OpenGraph preview image
-├── robots.txt                  # Search engine crawler configuration
-├── sitemap.xml                 # Sitemap for Google Search indexing
-├── tailwind.config.js          # Tailwind CSS build config (scans index.html + assets/js/hub-app.js)
-├── assets/
-│   ├── css/
-│   │   ├── hub-style.css       # Custom theme, grid pattern, animations, dark/light tokens
-│   │   ├── hub-tailwind.css    # Compiled & minified local Tailwind CSS (no external CDN dependency)
-│   │   ├── src-tailwind.css    # Tailwind CSS source entry
-│   │   └── studio-style.css    # Stylesheet for studio.html
-│   └── js/
-│       ├── hub-app.js          # Main Hub controller (search, filters, modals, downloads, telemetry, sharing)
-│       ├── tools-data.js       # Published (20) & Upcoming/Testing (18) tools registry
-│       ├── ludarp-data.js      # Master 201 AutoCAD + Revit shortcuts dataset
-│       └── revit-shortcuts-data.js
-├── downloads/
-│   └── Ludarp_pyRevit_Extension_Full.zip   # Packaged v2.1 pyRevit extension bundle
-├── data/
-│   └── shortcuts_master.csv    # Exportable CSV of all 201 AutoCAD & Revit shortcuts
-└── scripts/
-    └── google-apps-script.js   # Google Apps Script backend for Google Sheets leads, Gmail auto-mailer & WhatsApp webhook
-```
+🌐 **Live Website:** [https://pradul-p.github.io/Ludarp.Civil/](https://pradul-p.github.io/Ludarp.Civil/)
 
 ---
 
-## Running Locally
+## 🎬 Platform Demonstration
 
-Start any static HTTP server from the repository root:
+### Explore LUDARP.CIVIL
 
-```bash
-python -m http.server 3000
-```
+Click the thumbnail below to watch the platform demonstration.
 
-Then open http://localhost:3000 in your browser.
+<p align="center">
+  <a href="./assets/LUDARP_CIVIL_Demo.mp4">
+    <img src="./assets/LUDARP_CIVIL_Thumbnail.jpg" alt="LUDARP.CIVIL Platform Demonstration" width="100%">
+  </a>
+</p>
 
----
-
-## Rebuilding Tailwind CSS (After UI Class Changes)
-
-```bash
-npx tailwindcss -i ./assets/css/src-tailwind.css -o ./assets/css/hub-tailwind.css --minify
-```
+<p align="center">
+  ▶️ <b>Watch the LUDARP.CIVIL Demonstration</b>
+</p>
 
 ---
 
-## Related Repositories
+## 🚀 About LUDARP.CIVIL
 
-- AutoCAD LISP Tools: https://github.com/PRADUL-P/Tools-for-AutoCAD
-- Revit pyRevit Toolkit: https://github.com/PRADUL-P/Tools-for-Revit
-- Drawing Packager Desktop App: https://github.com/PRADUL-P/Drawing-Packager
+The construction industry is evolving through digital transformation. LUDARP.CIVIL explores how software, automation, and intelligent engineering workflows can improve the way projects are designed, modelled, documented, and delivered.
+
+The platform serves as a growing collection of engineering resources, productivity tools, automation solutions, and digital applications.
+
+## 🛠️ Key Areas
+
+### 🏢 BIM & Digital Construction
+
+- Building Information Modelling workflows
+- Revit-based modelling solutions
+- BIM standards and documentation
+- Model coordination and information management
+- Digital construction workflows
+
+### ⚙️ Revit Automation
+
+- Custom pyRevit tools
+- Python-based automation
+- Repetitive task automation
+- Model management utilities
+- Drawing and documentation automation
+
+### 📐 Civil Engineering
+
+- Engineering design and detailing
+- CAD-based productivity solutions
+- Infrastructure engineering workflows
+- Construction documentation
+
+### 💻 Digital Development
+
+- Web-based engineering applications
+- Interactive engineering utilities
+- Productivity dashboards
+- Custom digital solutions
+
+---
+
+## 🔧 Technology Stack
+
+| Category        | Technologies        |
+| --------------- | ------------------- |
+| BIM & Modelling | Autodesk Revit      |
+| CAD             | AutoCAD             |
+| Automation      | Python, pyRevit     |
+| Programming     | JavaScript          |
+| Frontend        | HTML, CSS, React    |
+| Styling         | Tailwind CSS        |
+| Visualization   | Enscape, Twinmotion |
+
+---
+
+## 📦 Projects & Tools
+
+LUDARP.CIVIL is continuously evolving with new tools and applications.
+
+- **Revit Automation Toolkit** – Custom tools to simplify repetitive Revit operations.
+- **Engineering Utilities** – Practical tools for everyday engineering tasks.
+- **BIM Resources** – Digital workflows, standards, and documentation resources.
+- **CAD & Drawing Tools** – Solutions for improving drawing productivity.
+- **Web Applications** – Browser-based tools for engineering workflows.
+
+---
+
+## 🎯 Vision
+
+To develop a connected engineering ecosystem where Civil Engineering, BIM, automation, and software development work together to create smarter, faster, and more efficient engineering workflows.
+
+### Our Focus
+
+- Simplifying engineering processes.
+- Automating repetitive tasks.
+- Improving BIM productivity.
+- Developing accessible digital tools.
+- Exploring innovation in the AEC industry.
+
+---
+
+## 🌐 Explore LUDARP
+
+<p align="center">
+  <a href="https://pradul-p.github.io/Ludarp.Civil/">
+    <img src="https://img.shields.io/badge/EXPLORE_LUDARP.CIVIL-Visit_Website-1565C0?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Explore LUDARP.CIVIL">
+  </a>
+</p>
+
+## 🤝 Collaboration
+
+LUDARP welcomes opportunities to connect with engineers, BIM professionals, developers, designers, and technology enthusiasts interested in engineering innovation and digital transformation.
+
+---
+
+<p align="center">
+  <b>LUDARP.CIVIL</b><br>
+  Engineering Beyond Conventional Workflows.<br>
+  <i>Design. Develop. Automate. Innovate.</i>
+</p>
+
+<p align="center">
+  © LUDARP | Engineering &amp; Digital Innovation
+</p>
