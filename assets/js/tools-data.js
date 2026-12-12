@@ -673,6 +673,9 @@ const toolsData = [
     "status": "Production",
     "isUpcoming": false,
     "featured": false,
+    "videoUrl": "https://youtu.be/L1gjYmLUxWI",
+    "videoEmbedUrl": "https://www.youtube-nocookie.com/embed/L1gjYmLUxWI",
+    "videoTitle": "LUDARP Level Creator (pyRevit) Walkthrough",
     "fileExtension": "zip",
     "downloadUrl": "downloads/Ludarp_pyRevit_Extension_Full.zip",
     "downloadFilename": "Ludarp_pyRevit_Extension_Full.zip",
@@ -716,7 +719,8 @@ const toolsData = [
       "Set starting base elevation (or select an existing base level).",
       "Enter uniform floor-to-floor height in millimeters (e.g. 3500mm) and number of stories.",
       "Customize naming prefix/suffix and verify preview in the level elevation table.",
-      "Click 'Create Levels' to instantiate levels across your project."
+      "Click 'Create Levels' to instantiate levels across your project.",
+      "Watch the video walkthrough: https://youtu.be/L1gjYmLUxWI"
     ]
   },
   {
