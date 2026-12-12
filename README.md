@@ -17,13 +17,14 @@ Our goal is to simplify engineering workflows, improve productivity, and develop
 Click the thumbnail below to watch the platform demonstration.
 
 <p align="center">
-  <a href="./assets/LUDARP_CIVIL_Demo.mp4">
+  <a href="https://youtu.be/dSPEivJUzac">
     <img src="./assets/LUDARP_CIVIL_Thumbnail.jpg" alt="LUDARP.CIVIL Platform Demonstration" width="100%">
   </a>
 </p>
 
 <p align="center">
-  ▶️ <b>Watch the LUDARP.CIVIL Demonstration</b>
+  ▶️ <a href="https://youtu.be/dSPEivJUzac"><b>Watch the LUDARP.CIVIL Demonstration on YouTube</b></a> &bull;
+  <a href="./assets/LUDARP_CIVIL_Demo.mp4">Download MP4</a>
 </p>
 
 ---
