@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tab === 'shortcuts' ? `CAD & BIM ${shortcutNoun}` :
         tab === 'upcoming' ? `roadmap & testing ${noun}` :
         tab === 'AutoLISP' ? `AutoCAD LISP ${noun}` :
-        tab === 'pyRevit' ? `Revit & pyRevit ${noun}` :
+        tab === 'pyRevit' ? `Revit ${noun}` :
         tab === 'Other' ? `utility ${noun}` :
         `published ${noun}`;
     }
