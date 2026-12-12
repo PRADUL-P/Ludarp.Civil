@@ -1055,9 +1055,9 @@ const toolsData = [
     "category": "Other",
     "categoryLabel": "Desktop / Automation",
     "version": "v3.0",
-    "date": "2026-12-03",
+    "date": "2026-12-12",
     "compatibility": "Windows 10 / 11 64-bit (Standalone .exe / Python 3.10+)",
-    "command": "Run LUDARP.Drawing.Packager.exe or python app.py",
+    "command": "Run LUDARP.Drawing.Packager.exe, Start_Database_Demo.bat, or python app.py <folder>",
     "status": "Production",
     "isUpcoming": false,
     "featured": true,
@@ -1071,11 +1071,12 @@ const toolsData = [
     "githubReleaseUrl": "https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe",
     "releasePageUrl": "https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0",
     "githubUrl": "https://github.com/PRADUL-P/Drawing-Packager",
-    "summary": "Standalone Windows desktop app for civil engineers and BIM teams to automate drawing distribution (PDF + DWG + ZIP). Features v3.0 Multi-Folder Batch Mode, customizable Packager Settings, strict 6-file manifest, visual file status cards, and zero-click info.txt auto-packing.",
+    "summary": "Standalone Windows desktop app for civil engineers and BIM teams to automate drawing distribution (PDF + DWG + ZIP). Features v3.0 Multi-Folder Batch Mode, customizable Packager Settings, smart info.txt detection (UTF-8 BOM/UTF-16, 00share subfolder, file browse), CLI folder auto-load, strict 6-file manifest, and local Project Database Demo server integration (database_server.py).",
     "tags": [
       "Desktop App",
       "Batch Mode",
       "Settings",
+      "Database Server",
       "Drawing Distribution",
       "DWG & PDF",
       "Auto-Pack",
@@ -1083,33 +1084,33 @@ const toolsData = [
     ],
     "author": "PRADUL-P",
     "installGuide": {
-      "type": "Standalone Windows Executable (.exe) & GitHub Release (v3.0)",
+      "type": "Standalone Windows Executable (.exe v3.0) & Latest Python Source",
       "steps": [
-        "⚡ Direct Download (1-Click .exe): Download `LUDARP.Drawing.Packager.exe` directly via GitHub Releases (Zero installation & zero Python required).",
+        "⚡ Direct Download (1-Click .exe): Download `LUDARP.Drawing.Packager.exe` (v3.0 release) directly via GitHub Releases — zero installation & zero Python required.",
         "🔓 First-Time Windows Setup: Right-click `LUDARP.Drawing.Packager.exe` → `Properties` → check `Unblock` → `Apply / OK` (or click `More info` → `Run anyway` if SmartScreen appears).",
-        "📦 GitHub Release Page (v3.0): View release notes & assets at `https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0`.",
-        "📄 Main Repository: View source code, `database_demo.html`, and report issues at `https://github.com/PRADUL-P/Drawing-Packager`.",
-        "Optional Python Source: Clone repo and launch with `python app.py` (requires `customtkinter`, `darkdetect`, `tkinterdnd2`, `tkcalendar`, `pillow`)."
+        "🗄️ Local Database Demo Server (New): Clone the repo and run `Start_Database_Demo.bat` (or `python database_server.py`) to launch `database_demo.html` at `http://127.0.0.1:8765` with 1-click folder auto-launch & `info.txt` creation.",
+        "📂 Smart CLI Auto-Load: Pass a project folder path directly (`python app.py \"<folder_path>\"`) to open Drawing Packager pre-loaded with files & metadata.",
+        "📦 GitHub Releases & Latest Source: View releases at `https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0` or latest source updates (`UTF-16/00share info.txt` fixes) at `https://github.com/PRADUL-P/Drawing-Packager`."
       ]
     },
     "codeSnippet": "# =============================================================================\n# LUDARP Drawing Packager v3.0 - Core File Pairing & Manifest Generator\n# Author: PRADUL P | Repository: https://github.com/PRADUL-P/Drawing-Packager\n# =============================================================================\n\nimport os, sys, shutil, zipfile, json\nfrom datetime import datetime\nimport customtkinter as ctk\n\ndef generate_drawing_packages(input_folder, output_folder, client_name, project_name, revision_tag, package_mode=\"All in One\"):\n    \"\"\"\n    Core packaging pipeline: scans input directory, identifies DWG + PDF pairs,\n    applies client and project naming conventions, and creates zip archives.\n    \"\"\"\n    if not os.path.exists(output_folder):\n        os.makedirs(output_folder)\n        \n    date_stamp = datetime.now().strftime(\"%Y%m%d\")\n    detected_pairs = []\n    \n    # Scan folder for drawing pairs\n    for root, _, files in os.walk(input_folder):\n        dwgs = {os.path.splitext(f)[0]: os.path.join(root, f) for f in files if f.lower().endswith('.dwg')}\n        pdfs = {os.path.splitext(f)[0]: os.path.join(root, f) for f in files if f.lower().endswith('.pdf')}\n        \n        for base_name in dwgs:\n            pair = {\"dwg\": dwgs[base_name], \"pdf\": pdfs.get(base_name, None)}\n            detected_pairs.append(pair)\n            \n    # Package 6-File Deliverables: Client Set + Project Set\n    for item in detected_pairs:\n        base = os.path.splitext(os.path.basename(item[\"dwg\"]))[0]\n        proj = project_name or base\n        client_base = f\"{client_name}_{proj}_{revision_tag}_{date_stamp}\"\n        project_base = f\"{proj}_{revision_tag}\"\n        \n        # Standardized file copies\n        shutil.copy2(item[\"dwg\"], os.path.join(output_folder, f\"{client_base}.dwg\"))\n        if item[\"pdf\"]:\n            shutil.copy2(item[\"pdf\"], os.path.join(output_folder, f\"{client_base}.pdf\"))\n            \n        # Build ZIP transmittal archive\n        zip_path = os.path.join(output_folder, f\"{client_base}.zip\")\n        with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:\n            zf.write(item[\"dwg\"], arcname=f\"{client_base}.dwg\")\n            if item[\"pdf\"]:\n                zf.write(item[\"pdf\"], arcname=f\"{client_base}.pdf\")\n                \n    return len(detected_pairs)",
     "useCases": [
       "Multi-Folder Batch Mode (v3.0): Drop multiple drawing folders, edit Client & Project names inline per folder, save info.txt, preview output names, and generate all packages in 1 click.",
-      "Customizable Packager Settings (v3.0): Configure Date Format (default YYYY-MM-DD), Client-Date Separator (_ / -), Default Packaging Mode, Fixed Output Folder, Default Input Folder, and Auto-Open Output.",
-      "Strict 6-File Manifest: Generates 3 Client files ({client}_{date}.pdf, .dwg, .zip) + 3 Project files ({project}.pdf, .dwg, .zip) with visual PDF/DWG/ZIP status cards.",
-      "Zero-Click Auto-Pack & Project Database Workflow: Drop any folder with info.txt (or export from database_demo.html) to auto-pack all 6 files without clicking."
+      "Local Project Database Server (`database_server.py` + `database_demo.html`): Run `Start_Database_Demo.bat` (`127.0.0.1:8765`) to generate `info.txt`, open folders, and launch Drawing Packager directly into target project directories via CLI arguments.",
+      "Resilient `info.txt` Auto-Detection: Automatically detects UTF-8 BOM, UTF-16, and Windows-1252 `info.txt` files inside root folders, `00share` subfolders, or when selecting individual CAD/PDF files via Browse.",
+      "Customizable Packager Settings & 6-File Manifest: Configure Date Format (`YYYY-MM-DD`), Separator (`_`/`-`), Default Mode, Fixed Input/Output folders, and export `{client}_{date}.pdf/dwg/zip` + `{project}.pdf/dwg/zip`."
     ],
     "comparison": {
       "manualMethod": "Manually opening each CAD drawing, exporting PDF, renaming PDF to client naming format (Client_Date), renaming DWG to project standard, creating a ZIP archive, and repeating folder by folder. For a 20-drawing or multi-project set, this takes 45 to 60 minutes and often causes naming errors.",
-      "toolMethod": "Drop a folder (or multiple folders in v3.0 Batch Mode) into Drawing Packager. The app auto-detects PDF/DWG/ZIP files, applies your Settings & metadata, generates the strict 6-file manifest (3 Client + 3 Project deliverables), and packages everything in 1 click.",
+      "toolMethod": "Drop a folder (or launch straight from `database_demo.html` / CLI path) into Drawing Packager. It auto-detects PDF/DWG/ZIP files plus root or `00share` `info.txt` metadata, applies your Settings, generates the strict 6-file manifest, and packages everything in 1 click.",
       "timeSavings": "From ~45-60 minutes down to 10 seconds (~99% faster)",
       "stepsSaved": "Eliminates 50+ manual file rename, copy, paste, and zipping operations per issue package."
     },
     "usageSteps": [
-      "Download `LUDARP.Drawing.Packager.exe` (v3.0) directly or clone `https://github.com/PRADUL-P/Drawing-Packager`.",
+      "Download `LUDARP.Drawing.Packager.exe` (v3.0) or clone the latest source (`https://github.com/PRADUL-P/Drawing-Packager`) for `database_server.py` + updated `info.txt` fixes.",
       "Double-click `LUDARP.Drawing.Packager.exe` (if blocked by Windows, right-click → Properties → check Unblock → Apply).",
-      "Optional: Open `⚙️ Settings` to customize Date Format (`YYYY-MM-DD`), Separator (`_`/`-`), Default Mode, and Fixed Input/Output folders.",
-      "Single Folder Mode: Drag & drop your drawings folder (or a folder containing `info.txt` for Zero-Click Auto-Pack).",
+      "Optional Database Server: Run `Start_Database_Demo.bat` (`127.0.0.1:8765`) to browse projects, write `info.txt`, and auto-launch Drawing Packager into a project folder.",
+      "Single Folder or Browse Mode: Drop a folder (with root or `00share/info.txt` in UTF-8/UTF-16) or browse a file directly — Client & Project names load automatically.",
       "Multi-Folder Batch Mode (Toggle ON/OFF): Drop multiple folders, edit Client & Project names inline per folder, save `info.txt`, and preview output names.",
       "Click `Generate Packages` (or Batch Generate) to export your 3 Client files (`{client}_{date}.pdf/dwg/zip`) + 3 Project files (`{project}.pdf/dwg/zip`).",
       "Watch the video walkthrough: https://youtu.be/OdTz4SFu0KI"
