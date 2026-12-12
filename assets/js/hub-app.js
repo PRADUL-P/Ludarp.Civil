@@ -432,6 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (toolsAdvancedFilters) toolsAdvancedFilters.classList.toggle('hidden', isShortcuts);
     if (isShortcuts) {
       toolsGrid.classList.add('hidden');
+      toolsGrid.innerHTML = '';
       if (studioContainer) studioContainer.classList.add('hidden');
       shortcutsContainer.classList.remove('hidden');
       renderShortcuts();
