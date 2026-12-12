@@ -24,7 +24,7 @@ Click the thumbnail below to watch the platform demonstration.
 
 <p align="center">
   ▶️ <a href="https://youtu.be/dSPEivJUzac"><b>Watch the LUDARP.CIVIL Demonstration on YouTube</b></a> &bull;
-  <a href="./assets/LUDARP_CIVIL_Demo.mp4">Download MP4</a>
+
 </p>
 
 ---
